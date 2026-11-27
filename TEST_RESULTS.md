@@ -247,4 +247,6 @@ Most of these changes answer an outside review of the October 22 build by **Nori
 - Not protection against hostile code: a program can forge the helper's marker.
 - These results are evidence for the emulated machine above. Reports from real 32-bit PCs are welcome: please include the CPU, the boot menu choice, and the full results screen.
 
+This document is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0); see [LICENSE-DOCS](LICENSE-DOCS). The Safe Time Bridge code is licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [LICENSE](LICENSE).
+
 *"Don't trust me or anyone else; trust the best truth available."* - Jason McCoy

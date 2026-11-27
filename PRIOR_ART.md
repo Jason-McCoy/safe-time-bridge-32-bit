@@ -106,6 +106,6 @@ Neither assistant's review is independent verification of Safe Time Bridge.
 
 ---
 
-Licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [LICENSE](LICENSE).
+This document is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0); see [LICENSE-DOCS](LICENSE-DOCS). The Safe Time Bridge code is licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [LICENSE](LICENSE).
 
 *Don't trust me or anyone else; trust the best truth available.* — Jason McCoy

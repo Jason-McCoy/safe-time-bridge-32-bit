@@ -1,0 +1,23 @@
+Documentation licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+SPDX-License-Identifier: CC-BY-4.0
+
+Copyright (C) 2026 Pre-Failure Research Group LLC
+
+The documentation in this repository is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0). This covers:
+
+  README.md
+  TEST_RESULTS.md
+  PRIOR_ART.md
+  MANIFEST.txt
+  .github/ISSUE_TEMPLATE/independent-test-report.yml
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:         https://creativecommons.org/licenses/by/4.0/
+
+This licence does not cover the code. Pre-Failure Research Group's code (the
+Safe Time Bridge helpers, the launcher and its supervisors, the bridge and the
+test and boot scripts, in pfrg-stb-i386-test.iso) is licensed under the GNU
+General Public License v3.0 only (GPL-3.0-only); see LICENSE. Third-party
+software in the image keeps its own licence, as listed in README.md and
+MANIFEST.txt.
