@@ -1,6 +1,8 @@
 # safe-time-bridge-32-bit
 This is an ISO Safe Time Bridge 32 bit legacy test
 
+[Safe Time Bridge project](https://pfrg.org/safe-time-bridge) · [Jason McCoy on ORCID](https://orcid.org/0009-0009-3119-2512)
+
 ## Test Safe Time Bridge
 
 Safe Time Bridge is Jason McCoy and Pre-Failure Research Group’s Year 2038 research prototype for legacy 32-bit Linux. The public test image runs in QEMU. PFRG’s runs reached the results screen in about five minutes and reported 122 of 122 tests passing. Independent reproductions, failures, and setup problems are welcome.
