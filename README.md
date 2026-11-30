@@ -7,7 +7,7 @@ Safe Time Bridge is Jason McCoy and Pre-Failure Research Group’s Year 2038 res
 
 1. [Download the 32-bit ISO](https://raw.githubusercontent.com/Jason-McCoy/safe-time-bridge-32-bit/main/pfrg-stb-i386-test.iso) and its [SHA-256 checksum](https://raw.githubusercontent.com/Jason-McCoy/safe-time-bridge-32-bit/main/pfrg-stb-i386-test.iso.sha256).
 2. [Follow the QEMU reproduction guide](REPRODUCE.md) and [compare with PFRG’s published results](TEST_RESULTS.md).
-3. [Report what you observed](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/issues/new?template=independent-test-report.yml) through GitHub Issues (sign-in required). Include your environment, the steps you tried, the expected and observed results, and any log you can share. You can also use the public reporting address listed on the [PFRG project page](https://pfrg.org/safe-time-bridge).
+3. [Report what you observed](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/issues/new?template=independent-test-report.yml) through GitHub Issues (sign-in required). Include your environment, the steps you tried, the expected and observed results, and any log you can share. You can also email [lumnira@proton.me](mailto:lumnira@proton.me?subject=Safe%20Time%20Bridge%20test%20report), PFRG’s [public research contact](https://pfrg.org/disclaimer#contact).
 
 ## Published image and build notes
 
