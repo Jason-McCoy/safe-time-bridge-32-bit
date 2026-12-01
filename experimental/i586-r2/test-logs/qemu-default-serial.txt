@@ -1,0 +1,1320 @@
+[?25lGNU GRUB  version 2.12
+
++----------------------------------------------------------------------------+||||||||||||||||||||||||+----------------------------------------------------------------------------+     Use the ^ and v keys to select which entry is highlighted.          
+      Press enter to boot the selected OS, `e' to edit the commands       
+      before booting or `c' for a command-line.                            *EXPERIMENTAL i586 - PFRG Safe Time Bridge 32-bit test: ALL (post-2038 suit> EXPERIMENTAL i586 - Post-2038 suite only (clock set to 2040-02-15, in memo> EXPERIMENTAL i586 - Live 2038 crossing only (clock set to 2038-01-19 03:13>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                The highlighted entry will be executed automatically in 15s.                   The highlighted entry will be executed automatically in 14s.                   The highlighted entry will be executed automatically in 13s.                   The highlighted entry will be executed automatically in 12s.                   The highlighted entry will be executed automatically in 11s.                   The highlighted entry will be executed automatically in 10s.                   The highlighted entry will be executed automatically in 9s.                    The highlighted entry will be executed automatically in 8s.                    The highlighted entry will be executed automatically in 7s.                    The highlighted entry will be executed automatically in 6s.                    The highlighted entry will be executed automatically in 5s.                    The highlighted entry will be executed automatically in 4s.                    The highlighted entry will be executed automatically in 3s.                    The highlighted entry will be executed automatically in 2s.                    The highlighted entry will be executed automatically in 1s.                    The highlighted entry will be executed automatically in 0s.                 [?25h================================================================
+ PFRG Safe Time Bridge - 32-bit test on this machine - EXPERIMENTAL i586
+================================================================
+kernel:  Linux 6.12.114-0-lts i686
+cpu:     QEMU Virtual CPU version 2.5+
+memory:  757432 kB
+machine clock at boot (hardware clock, untouched): 2026-12-01 00:01:05 UTC
+test selected: all
+== Post-2038 suite: kernel clock set to 2040-02-15 00:00:00 UTC (in memory only)
+== Guest
+Linux (none) 6.12.114-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-10-21 13:44:51 i686 GNU/Linux
+guest kernel clock: 2212876800 (2040-02-15 00:00:00 UTC)
+GUEST PASS  G0a native 32-bit kernel (i686)
+GUEST PASS  G0b the guest kernel clock is past 2038-01-19 (no simulated time)
+== G1. Control: an unmodified 32-bit-time program on a real post-2038 clock, no helper
+legacy_app: clock unavailable
+   exit status 1
+GUEST PASS  G1 control: without a helper the program fails (this is the 2038 problem)
+== G2. The same program under shim 2
+LOG now=@T1329264000 due=@T1331856000
+  now:      2012-02-15 Wed 00:00:00
+  due:      2012-03-16 Fri 00:00:00
+  due after now?  yes
+  license:        valid
+GUEST PASS  G2 program time is the real post-2038 clock minus 28 years; +30 days works
+== G3. Shim 2: every clock and file-time route; file times on disk
+program clock (time())      1329264000
+  CLOCK_REALTIME              1329264000  in program time
+  CLOCK_REALTIME_COARSE       1329264000  in program time
+  CLOCK_REALTIME_ALARM        1329264000  in program time
+  CLOCK_TAI (UTC + offset)    1329264000  in program time
+  gettimeofday                1329264000  in program time
+  timespec_get                1329264000  in program time
+  ftime                       1329264000  in program time
+  fstat (new file)            1329264000  in program time
+  stat                        1329264000  in program time
+  lstat                       1329264000  in program time
+  fstatat                     1329264000  in program time
+  __xstat (old-glibc programs)  1329264000  in program time
+  statx mtime                 1329264000  in program time
+  after utimensat(now+1d), program reads back 1329350400 (expect 1329350400) OK
+  after utime(now+2d), program reads back 1329436800 (expect 1329436800) OK
+RESULT: every reading in program time
+GUEST PASS  G3 every reading in program time
+   on disk: 2213049600 (guest now 2212876800)
+GUEST PASS  G3b the program's file time is on disk as true post-2038 time
+== G4. Shim 2: timed waits; true deadlines past 2038 reach the kernel
+  pthread_cond_timedwait (realtime)    waited 1.00 s (want 1) OK
+  pthread_cond_timedwait (monotonic)   waited 1.00 s (want 1) OK
+  pthread_cond_clockwait (realtime)    waited 1.00 s (want 1) OK
+  sem_timedwait                        waited 1.00 s (want 1) OK
+  pthread_mutex_timedlock              waited 1.00 s (want 1) OK
+  pthread_rwlock_timedrdlock           waited 1.00 s (want 1) OK
+  pthread_rwlock_timedwrlock           waited 1.00 s (want 1) OK
+  pthread_timedjoin_np                 waited 1.00 s (want 1) OK
+  clock_nanosleep REALTIME ABSTIME     waited 1.00 s (want 1) OK
+  clock_nanosleep TAI ABSTIME          waited 1.00 s (want 1) OK
+  cnd_timedwait (C11)                  waited 1.00 s (want 1) OK
+  mtx_timedlock (C11)                  waited 1.00 s (want 1) OK
+  mq_timedreceive                      waited 1.00 s (want 1) OK
+  timerfd ABSTIME (realtime)           waited 1.00 s (want 1) OK
+  timer_settime ABSTIME (realtime)     waited 1.00 s (want 1) OK
+  deadline already passed (sem)        waited 0.00 s (want 0) OK
+RESULT: all waits correct
+GUEST PASS  G4 every wait correct on a post-2038 kernel clock
+== G5. Shim 2: the guard (int $0x80, no C library)
+program clock                      1329264015
+int80 time                         1329264015
+int80 clock_gettime (32-bit time)  1329264015
+int80 clock_gettime64 (64-bit)     1329264015
+int80 CLOCK_MONOTONIC (untouched, small) 18
+int80 utimensat_time64(now+1h) read back 1329267615 (expect 1329267615) OK
+int80 utimensat(now+2h) read back 1329271215 (expect 1329271215) OK
+GUEST PASS  G5 direct calls answered in program time; direct file-time sets converted
+== G6. Shim 2: a file dated 2070 is a full stop
+time_shift_shim: REFUSED - file time 3168806400 minus shift 883612800 does not fit a 32-bit field
+time_shift_shim: FULL STOP - refused in stat(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+GUEST PASS  G6 full stop (exit 134)
+== G7. Control: a 64-bit-time program with a 32-bit field, no helper
+LOG now=@T-2082090481 due=@T-2079498481
+  now:      1904-01-09 Sat 17:31:59
+  due:      1904-02-08 Mon 17:31:59
+  due after now?  yes
+  license:        valid
+GUEST PASS  G7 control: 64-bit time is right, but its 32-bit field wraps (why shim 3 still shifts)
+== G8. Shim 3 with 64-bit-time programs
+LOG now=@T1329264015 due=@T1331856015
+  now:      2012-02-15 Wed 00:00:15
+  due:      2012-03-16 Fri 00:00:15
+  due after now?  yes
+  license:        valid
+GUEST PASS  G8a 64-bit-time program on program time
+program clock (time())      1329264015
+  CLOCK_REALTIME              1329264015  in program time
+  CLOCK_REALTIME_COARSE       1329264015  in program time
+  CLOCK_REALTIME_ALARM        1329264015  in program time
+  CLOCK_TAI (UTC + offset)    1329264015  in program time
+  gettimeofday                1329264015  in program time
+  timespec_get                1329264015  in program time
+  ftime                       1329264015  in program time
+  fstat (new file)            1329264015  in program time
+  stat                        1329264015  in program time
+  lstat                       1329264015  in program time
+  fstatat                     1329264015  in program time
+  statx mtime                 1329264015  in program time
+  after utimensat(now+1d), program reads back 1329350415 (expect 1329350415) OK
+  after utime(now+2d), program reads back 1329436815 (expect 1329436815) OK
+RESULT: every reading in program time
+GUEST PASS  G8b every reading in program time
+  pthread_cond_timedwait (realtime)    waited 1.00 s (want 1) OK
+  pthread_cond_timedwait (monotonic)   waited 1.00 s (want 1) OK
+  pthread_cond_clockwait (realtime)    waited 1.00 s (want 1) OK
+  sem_timedwait                        waited 1.00 s (want 1) OK
+  pthread_mutex_timedlock              waited 1.00 s (want 1) OK
+  pthread_rwlock_timedrdlock           waited 1.00 s (want 1) OK
+  pthread_rwlock_timedwrlock           waited 1.00 s (want 1) OK
+  pthread_timedjoin_np                 waited 1.00 s (want 1) OK
+  clock_nanosleep REALTIME ABSTIME     waited 1.00 s (want 1) OK
+  clock_nanosleep TAI ABSTIME          waited 1.00 s (want 1) OK
+  cnd_timedwait (C11)                  waited 1.00 s (want 1) OK
+  mtx_timedlock (C11)                  waited 1.00 s (want 1) OK
+  mq_timedreceive                      waited 1.00 s (want 1) OK
+  timerfd ABSTIME (realtime)           waited 1.00 s (want 1) OK
+  timer_settime ABSTIME (realtime)     waited 1.00 s (want 1) OK
+  deadline already passed (sem)        waited 0.00 s (want 0) OK
+RESULT: all waits correct
+GUEST PASS  G8c every wait correct
+PROGRAM_NOW 1329264031
+SET 1329350431
+READBACK 1329350431
+GUEST PASS  G8d file time on disk is true post-2038 time
+== G9. Shim 3 with a 32-bit-time program (mixed)
+GUEST PASS  G9 32-bit-time waits under shim 3
+== B. Safe Time Bridge (32-bit Safe Rust build) as the only time source, on the real post-2038 clock
+GUEST PASS  B0 the 32-bit bridge starts (socket folder owned by its account, mode 700)
+LOG now=@T1329264046 due=@T1331856046
+  now:      2012-02-15 Wed 00:00:46
+  due:      2012-03-16 Fri 00:00:46
+  due after now?  yes
+  license:        valid
+GUEST PASS  B1 bridge -> shim 2 -> program: the 32-bit bridge read the post-2038 clock correctly and the program got it minus 28 years
+LOG now=@T1329264046 due=@T1331856046
+  now:      2012-02-15 Wed 00:00:46
+  due:      2012-03-16 Fri 00:00:46
+  due after now?  yes
+  license:        valid
+GUEST PASS  B1b bridge -> shim 3 -> 64-bit-time program
+time_shift_shim: REFUSED - STB_BRIDGE_UID not set; cannot verify the bridge
+time_shift_shim: FULL STOP - refused in time(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  B2 no expected bridge account set: full stop
+time_shift_shim: REFUSED - process on bridge socket runs as uid 0, expected 1234
+time_shift_shim: FULL STOP - refused in time(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  B3 bridge runs under a different account than expected: full stop
+GUEST PASS  B3b the bridge keeps serving after a client refused it and hung up
+time_shift_shim: bridge contacted 1 time(s)
+  20000 calls on 1 thread(s) in 0.278 s: 20000 answered, 0 refused, 0 went backward
+GUEST PASS  B4 cache: 20,000 requests, 1 bridge contact(s), none refused or backward
+  40000 calls on 8 thread(s) in 0.710 s: 40000 answered, 0 refused, 0 went backward
+GUEST PASS  B5 8 threads x 5,000: none refused, nothing backward
+time_shift_shim: REFUSED - bridge unreachable at /run/stb/bridge.sock
+time_shift_shim: FULL STOP - refused in time(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  B6 bridge stopped: full stop, no fallback to the host clock
+  call 1 at +0 ms: program sees 1329307200.000000000
+  call 2 at +313 ms: program sees 1329307200.000000000
+  call 3 at +617 ms: program sees 1329307200.000000000
+  call 4 at +921 ms: program sees 1329307200.000000000
+time_shift_shim: FAULT declared by bridge: time source stalled for 1222 ms
+time_shift_shim: FULL STOP - refused in clock_gettime(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  B7 bridge's own source frozen: bridge declares FAULT, helper relays it, full stop
+== R. Real legacy programs: Debian 10 (2019) i386 coreutils and gawk, unmodified, 32-bit time
+-- R0. Control, no helper, on the real post-2038 clock:
+1931-09-11 19:49:36
+   exit status 0
+gawk systime(): 4959044
+   exit status 0
+GUEST PASS  R0 control: 2019's date cannot show the 2040 clock without a helper
+1329264049 2012-02-15 Wed
+GUEST PASS  R1 2019's date under shim 2: program time, weekday intact (2012-02-15 is a Wednesday, as is 2040-02-15)
+   on disk: 2214216000 (want 2214216000 = 2040-03-01 12:00:00 UTC)
+GUEST PASS  R2 2019's touch sets a program date; the disk holds the true 2040 date
+1330603200 2012-03-01 12:00:00.000000000 +0000
+GUEST PASS  R3 2019's stat (old-glibc __xstat route) reads the file in program time
+-rw-r--r-- 1 0 0 0 2012-03-01 /tmp/r2
+GUEST PASS  R3b 2019's ls shows the file in program time
+1329264050 2012-02-15 2012-03-16
+GUEST PASS  R4 2019's gawk: systime() in program time and +30 days correct
+time_shift_shim: REFUSED - file time 3168806400 minus shift 883612800 does not fit a 32-bit field
+time_shift_shim: FULL STOP - refused in __lxstat64(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+GUEST PASS  R5 2019's stat on a file dated 2070: full stop
+== K. Children on a native 32-bit system: 2019 Debian dash (dynamic, 32-bit time) as /bin/sh
+   dash runs
+1931-09-20
+kids: system exit 0
+GUEST PASS  K0 control: system() -> dash -> 2019 date, no helper: no correct date (the 2038 problem)
+2012-02-15
+kids: system exit 0
+GUEST PASS  K1 shim 2: system() -> dash -> 2019 date shows program time 2012-02-15
+popen: 2012-02-15
+kids: popen exit 0
+GUEST PASS  K2 shim 2: popen() reads program time 2012-02-15 from a child
+2012-02-15
+GUEST PASS  K3 shim 2: exec of a #!/bin/sh script; its child shows program time
+2012-02-15
+kids: system exit 0
+GUEST PASS  K4 shim 2: three shells deep, the grandchild still shows program time
+2012-02-15
+kids: system exit 0
+GUEST PASS  K5 shim 2: a script that unsets the helper's settings still hands them to its child
+time_shift_shim: REFUSED - child program /bin/busybox is statically linked; the helper cannot be loaded into it
+time_shift_shim: FULL STOP - refused in exec(); stopping the program so it never sees a time it cannot trust
+Aborted
+kids: system exit 134
+GUEST PASS  K6 shim 2: the shell starting a static program is a full stop; no date reaches the program
+2012-02-15
+kids: system exit 0
+GUEST PASS  K7 shim 3: a 64-bit-time program's system() -> dash -> 2019 date shows program time
+== S. A real long-running service: 2019 Debian Redis 5 (i386, 32-bit time), unmodified
+-- S0. Control, no helper, on the real post-2038 clock:
+4
+5324345
+OK
+EXISTS after 3 s: 1
+started
+631:C 01 Jan 1970 00:00:02.-1216237 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+631:C 01 Jan 1970 00:00:02.000 # Redis version=5.0.14, bits=32, commit=00000000, modified=0, pid=631, just started
+631:C 01 Jan 1970 00:00:02.000 # Configuration loaded
+631:M 01 Jan 1970 00:00:02.-1215997 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+631:M 01 Jan 1970 00:00:02.-1215997 # Warning: 32 bit instance detected but no memory limit set. Setting 3 GB maxmemory limit with 'noeviction' policy now.
+GUEST PASS  S0 control: 2019 Redis cannot keep the true 2040 time without a helper
+-- S1-S5. The same Redis under shim 2:
+1329264056
+485887
+GUEST PASS  S1 Redis under shim 2 starts and its TIME is program time (1329264056)
+654:M 15 Feb 2012 00:00:56.121 # Server initialized
+GUEST PASS  S1b Redis's own log is stamped in program time (Feb 2012)
+   TTL a=2 PTTL b=1233; after 3 s: a=0 b=0 c=1 (TTL c=56)
+GUEST PASS  S2 key timers: 2 s and 1.5 s keys expire on time; a 60 s key keeps its TTL
+   EXPIREAT now+2: TTL 1, exists after 3 s: 0; now+30 days: TTL 2591999; already past: exists 0
+GUEST PASS  S3 date math: EXPIREAT in program time; now+2 s, now+30 days and the past all behave
+   20 s of load: INCR reached 20, short-lived keys left: 0, last TIME 1329264089
+GUEST PASS  S4 20 s of steady use: time never steps back, short-lived keys keep expiring
+ 52 45 44 49 53 30 30 30 39 fa 09 72 65 64 69 73
+ 2d 76 65 72 06 35 2e 30 2e 31 34 fa 0a 72 65 64
+   after restart from the save file: TTL g=569, TTL c=25
+GUEST PASS  S5 stored time: expiry times written to the save file read back correctly after a restart
+== H. Shim 4: the clock coordinator in the bridge, and a planned shift change (28 -> 56 years)
+time_shift_shim: REFUSED - coordinator: ERR NO-COORDINATOR bridge started without --shift-file
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: FULL STOP - refused in coordinate(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  H0 coordinating with a bridge that has no shift file: full stop
+time_shift_shim: NOTICE - planned shift change: 1767225600 2524608000 (shift, true time). This process keeps shift 883612800 until it is stopped; restart it on the new shift after its data is migrated.
+2012-02-15_Wed
+GUEST PASS  H1 shim 2 takes its shift from the coordinator: 2019 date shows 2012-02-15 Wed
+GUEST PASS  H1b the planned change (56 years, at 2050-01-01) is announced to the program at load
+time_shift_shim: REFUSED - STB_COORDINATE takes the shift from the bridge; do not also set STB_SHIFT_FILE or STB_SHIFT_SECS
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: FULL STOP - refused in coordinate(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  H2 a second shift source alongside the coordinator: full stop
+PEERS 1
+882 i386-time64 883612800
+   Redis TIME 1329264092
+   registered Redis pid: 882
+GUEST PASS  H3 Redis under shim 3 is registered (i386-time64, 28 years) and serves program time
+time_shift_shim: REFUSED - coordinator: ERR MIXED 1 live process(es) still on shift 883612800 (first: pid 882); stop and migrate them first
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: FULL STOP - refused in coordinate(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  H4 a new-shift program while Redis still runs on the old shift: refused (full stop); Redis is not disturbed
+Coordinator: registry /tmp/shim4/shift.conf.registry: 1 process(es) saved, 1 still running
+time_shift_shim: REFUSED - coordinator: ERR MIXED 1 live process(es) still on shift 883612800 (first: pid 882); stop and migrate them first
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: FULL STOP - refused in coordinate(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  H4b the bridge is killed and restarted: it reloads its registry and still refuses the new-shift program
+shift_migrate: DONE - 1 file(s) moved from shift 883612800 to 1767225600; config updated; backups kept; receipts in /tmp/shim4/journal/receipts.log
+due=@T446990400 note=2012-03-01T12:00Z on 28 years
+shift_secs=1767225600
+GUEST PASS  H5 after the stop, shift_migrate moves stored data to 56 years and switches the shared shift
+1984-02-15_Wed
+GUEST PASS  H6 restarted on the new shift: 1984-02-15 Wed (same weekday as 2040-02-15), no clock jump inside any run
+XLATE 1330603200
+GUEST PASS  H7 XLATE: the migrated value, translated back to 28 years, is exactly the original
+ERR SHUTTER true time 3155760000 does not fit the window of shift 883612800
+GUEST PASS  H8 XLATE of a 2070 time into the 28-year window is shuttered, not wrapped
+   Redis on 56 years, key g from its 28-year save file: TTL 883613399 s
+GUEST PASS  H9 KNOWN LIMIT, recorded: Redis's binary save file is not migrated (not @T text); a 10-minute key now lives 28 years. That is the boundary translator's job (option 1)
+time_shift_shim: REFUSED - coordinator: ERR WINDOW true time 3042576000 is outside the window of shift 883612800 (ends 3031096447)
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: FULL STOP - refused in coordinate(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  H10 true time 2066-06-01 is past the 28-year window: registration refused, full stop
+2010-06-01_Tue
+GUEST PASS  H11 the same moment on 56 years runs: 2010-06-01
+Anchoring: OFF (bridge time is not externally verified)
+Coordinator: ON; shared shift 883612800 from /tmp/shim4/shift.conf
+Coordinator: registry /tmp/shim4/shift.conf.registry: 1 process(es) saved, 0 still running
+Listening on /run/stb/coord.sock; FIXED enabled for test only; TEST CLOCK: NOW starts at 3042576000 and advances
+Self-check: FAULT if the time source moves backward or stalls longer than 1000 ms
+refused registration of pid 952 (i386-time32) on shift 883612800: WINDOW true time 3042576000 is outside the window of shift 883612800 (ends 3031096447)
+registered pid 955 (i386-time32) on shift 1767225600
+Anchoring: OFF (bridge time is not externally verified)
+Coordinator: ON; shared shift 1767225600 from /tmp/shim4/shift.conf
+Refusing to start: registry /tmp/shim4/shift.conf.registry: registry file has no valid header
+GUEST PASS  H12 a damaged registry file: the bridge refuses to start rather than forget processes
+== G-W. #2 part A: directory walks on a post-2038 clock (files created now are dated past 2038)
+   program year: 2012
+nftw -> -1
+GUEST PASS  G-Wa control: without the helper, glibc's 32-bit nftw cannot read a file dated past 2038 at all
+/tmp/w/t               D   base=7 lvl=0 cwd=/tmp yr=2012
+/tmp/w/t/sub           D   base=9 lvl=1 cwd=/tmp yr=2012
+/tmp/w/t/sub/f         F   base=13 lvl=2 cwd=/tmp yr=2012
+nftw -> 0
+GUEST PASS  G-Wb shim 2: nftw walks the whole post-2038 tree, every entry in program time (2012)
+root-kid /tmp/w/t       info=1 yr=2012
+/tmp/w/t               info=1  lvl=0 acc=/tmp/w/t cwd=tmp yr=2012
+  kid sub                info=1  yr=2012
+/tmp/w/t/sub           info=1  lvl=1 acc=sub cwd=t yr=2012
+  kid f                  info=8  yr=2012
+/tmp/w/t/sub/f         info=8  lvl=2 acc=f cwd=sub yr=2012
+/tmp/w/t/sub           info=6  lvl=1 acc=sub cwd=t yr=2012
+/tmp/w/t               info=6  lvl=0 acc=/tmp/w/t cwd=tmp yr=2012
+end errno=0 cwd=tmp
+close=0 cwd-after=tmp
+GUEST PASS  G-Wc shim 2: fts (the helper's own) reads and descends the post-2038 tree, program time (2012)
+libc stat()            2002
+libc fstat()           2002
+raw statx syscall      2030
+nftw callback          2002
+ftw callback           2002
+fts_read               2002
+GUEST PASS  G-Wd shim 2: a file dated 2030 reads 2002 through stat, fstat, nftw, ftw and fts
+/tmp/w/t               D   base=7 lvl=0 cwd=/tmp yr=2012
+/tmp/w/t/sub           D   base=9 lvl=1 cwd=/tmp yr=2012
+/tmp/w/t/sub/f         F   base=13 lvl=2 cwd=/tmp yr=2012
+nftw -> 0
+GUEST PASS  G-Wb_lfs shim 2: nftw (large-file build: nftw64) walks the whole post-2038 tree, every entry in program time (2012)
+root-kid /tmp/w/t       info=1 yr=2012
+/tmp/w/t               info=1  lvl=0 acc=/tmp/w/t cwd=tmp yr=2012
+  kid sub                info=1  yr=2012
+/tmp/w/t/sub           info=1  lvl=1 acc=sub cwd=t yr=2012
+  kid f                  info=8  yr=2012
+/tmp/w/t/sub/f         info=8  lvl=2 acc=f cwd=sub yr=2012
+/tmp/w/t/sub           info=6  lvl=1 acc=sub cwd=t yr=2012
+/tmp/w/t               info=6  lvl=0 acc=/tmp/w/t cwd=tmp yr=2012
+end errno=0 cwd=tmp
+close=0 cwd-after=tmp
+GUEST PASS  G-Wc_lfs shim 2: fts64 (the helper's own) reads and descends the post-2038 tree, program time (2012)
+libc stat()            2002
+libc fstat()           2002
+raw statx syscall      2030
+nftw callback          2002
+ftw callback           2002
+fts_read               2002
+GUEST PASS  G-Wd_lfs shim 2: a file dated 2030 reads 2002 through stat, fstat, nftw, ftw and fts
+/tmp/w/t               D   base=7 lvl=0 cwd=/tmp yr=2040
+/tmp/w/t/sub           D   base=9 lvl=1 cwd=/tmp yr=2040
+/tmp/w/t/sub/f         F   base=13 lvl=2 cwd=/tmp yr=2040
+nftw -> 0
+GUEST PASS  G-We control: a 64-bit-time program without the helper reads the true post-2038 date
+/tmp/w/t               D   base=7 lvl=0 cwd=/tmp yr=2012
+/tmp/w/t/sub           D   base=9 lvl=1 cwd=/tmp yr=2012
+/tmp/w/t/sub/f         F   base=13 lvl=2 cwd=/tmp yr=2012
+nftw -> 0
+root-kid /tmp/w/t       info=1 yr=2012
+/tmp/w/t               info=1  lvl=0 acc=/tmp/w/t cwd=tmp yr=2012
+  kid sub                info=1  yr=2012
+/tmp/w/t/sub           info=1  lvl=1 acc=sub cwd=t yr=2012
+  kid f                  info=8  yr=2012
+/tmp/w/t/sub/f         info=8  lvl=2 acc=f cwd=sub yr=2012
+/tmp/w/t/sub           info=6  lvl=1 acc=sub cwd=t yr=2012
+/tmp/w/t               info=6  lvl=0 acc=/tmp/w/t cwd=tmp yr=2012
+end errno=0 cwd=tmp
+close=0 cwd-after=tmp
+libc stat()            2002
+libc fstat()           2002
+raw statx syscall      2030
+nftw callback          2002
+ftw callback           2002
+fts_read               2002
+GUEST PASS  G-Wf shim 3: a 64-bit-time program's nftw, ftw and fts give program time (2012; the 2030 file reads 2002)
+== G-Wg diagnostics (no pass/fail): glibc's own 64-bit-time fts on this post-2038 tree, without the helper
+-- chdir mode (FTS_PHYSICAL):
+root-kid /tmp/w/t       info=1 yr=2040
+/tmp/w/t               info=1  lvl=0 acc=/tmp/w/t cwd=tmp yr=2040
+/tmp/w/t               info=6  lvl=0 acc=/tmp/w/t cwd=tmp yr=2040
+end errno=0 cwd=tmp
+close=0 cwd-after=tmp
+-- no-chdir mode (FTS_PHYSICAL|FTS_NOCHDIR):
+root-kid /tmp/w/t       info=1 yr=2040
+/tmp/w/t               info=1  lvl=0 acc=/tmp/w/t cwd=tmp yr=2040
+  kid sub                info=1  yr=2040
+/tmp/w/t/sub           info=1  lvl=1 acc=/tmp/w/t/sub cwd=tmp yr=2040
+  kid f                  info=8  yr=2040
+/tmp/w/t/sub/f         info=8  lvl=2 acc=/tmp/w/t/sub/f cwd=tmp yr=2040
+/tmp/w/t/sub           info=6  lvl=1 acc=/tmp/w/t/sub cwd=tmp yr=2040
+/tmp/w/t               info=6  lvl=0 acc=/tmp/w/t cwd=tmp yr=2040
+end errno=0 cwd=tmp
+close=0 cwd-after=tmp
+-- glibc's 32-bit fts, chdir mode:
+root-kid /tmp/w/t       info=10 yr=0
+/tmp/w/t               info=10 lvl=0 acc=/tmp/w/t cwd=tmp yr=0
+end errno=0 cwd=tmp
+close=0 cwd-after=tmp
+== G-V. cost of clock reads with the vDSO off (informational, no pass/fail; QEMU without acceleration is slower than hardware)
+-- without the helper:
+vdso=off clock_gettime 3150.4 ns
+vdso=off time 2955.5 ns
+-- under shim 2:
+vdso=off clock_gettime 6280.7 ns
+vdso=off time 7625.8 ns
+== G-R. raw-execve: this guest boots with vdso32=0, so the REAL helper build loads (no test flag)
+GUEST PASS  G-Ra no vDSO mapped (kernel option vdso32=0); every clock read is a system call the guard can see
+parent: time() year view = 2012
+child: libc time() year = 2012, libc clock_gettime year = 2012
+GUEST PASS  G-Rb raw execve keeping the helper's settings: the child runs on program time (2012), same as its parent
+parent: time() year view = 2012
+Bad system call
+   exit status 159
+GUEST PASS  G-Rc raw execve WITHOUT the helper's settings: the child is stopped by the inherited guard (SIGSYS, exit 159) before it reads any time; it never sees true time
+parent: time() year view = 2012
+Bad system call
+   exit status 159
+GUEST PASS  G-Rd the same under shim 3: child stopped, no time read
+== Y. The longer shifts: the 56-year window edge (2094), the 84-year shift, and the 2100 calendar limit
+-- clock given to the bridge for each case is shown as 'true time'
+   true time 3914709240 (2094-01-19 03:14:00 UTC), shift 56 years
+2038-01-19_Tue
+   exit status 0
+GUEST PASS  Y1 56-year shift, 7 s before its window ends: program time 2038-01-19 Tue
+   true time 3914709248 (2094-01-19 03:14:08 UTC), shift 56 years
+time_shift_shim: REFUSED - true time 3914709248 minus shift 1767225600 does not fit a 32-bit field
+time_shift_shim: FULL STOP - refused in clock_gettime(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+GUEST PASS  Y2 56-year shift, 1 s past its window (2094-01-19 03:14:08): full stop, no date reaches the program
+2010-01-19_Tue
+   exit status 0
+GUEST PASS  Y2b the same moment on an 84-year shift runs: 2010-01-19 Tue
+   true time 4052419200 (2098-06-01 00:00:00 UTC, a Sunday), shift 84 years
+2014-06-01_Sun
+   exit status 0
+GUEST PASS  Y3 84-year shift in 2098: program time 2014-06-01 Sun, same weekday
+LOG now=@T1401580800 due=@T1404172800
+  now:      2014-06-01 Sun 00:00:00
+  due:      2014-07-01 Tue 00:00:00
+  due after now?  yes
+  license:        valid
+   exit status 0
+GUEST PASS  Y3b 84-year shift in 2098: a legacy program's +30-day date math works
+   true time 4107542340 (2100-02-28 23:59:00 UTC, a Sunday), shift 84 years
+2016-02-28_Sun
+   exit status 0
+GUEST PASS  Y4 84-year shift on the last calendar-exact day, 2100-02-28: program time 2016-02-28 Sun
+   true time 4107542400 (2100-03-01 00:00:00 UTC, a Monday), shift 84 years
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in clock_gettime(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+   (2100 has no Feb 29; 2016 does. Past 2100-02-28 a shift by whole 28-year cycles is one day off.)
+GUEST PASS  Y5 past the calendar limit (2100-03-01): full stop, no date reaches the program
+   true time 4052419200 (2098-06-01), shift 84 years: file dates
+1456660800
+   exit status 0
+GUEST PASS  Y6 a file dated 2100-02-28 12:00 UTC reads 1456660800, 2016-02-28 12:00 UTC (84 years)
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in __lxstat64(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+GUEST PASS  Y7 a file dated 2100-03-01: full stop
+time_shift_shim: REFUSED - true time 4107585600 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in file time(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+   /tmp/y-set on disk: 2212876901 (touch creates the file before it sets the date)
+GUEST PASS  Y8 the program sets 2016-02-29 (true 2100-03-01): full stop; that date is never written
+-- The shift itself (Nori's review, Oct 23, 2026): whole 28-year cycles only (#7); no pre-1970 'now' (#4)
+time_shift_shim: REFUSED - STB_SHIFT_SECS=883612801 is not a whole multiple of 28 years (883612800 seconds); a shift that is not keeps no calendar exact
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: REFUSED - shift configuration was refused when the helper loaded
+time_shift_shim: FULL STOP - refused in clock_gettime(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+GUEST PASS  Y9 a shift one second off 28 years (883612801): refused, full stop
+   true time 2212876800 (2040-02-15), shift 84 years
+time_shift_shim: REFUSED - true time 2212876800 minus shift 2650838400 is before 1970; this shift's window starts at true time 2650838400
+time_shift_shim: FULL STOP - refused in clock_gettime(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134
+GUEST PASS  Y10 84-year shift at true 2040: the clock is refused (it would be 1956), full stop
+-743083200
+   exit status 0
+GUEST PASS  Y11 a file dated 2030 on an 84-year shift reads -743083200 (1946): file dates before the window pass through unchanged, by design
+   true time 2650838400 (2054-01-01), shift 84 years
+1970-01-01_Thu
+   exit status 0
+GUEST PASS  Y12 84-year shift where its window starts (true 2054-01-01): program time 1970-01-01 Thu
+-- The 2100 limit on every path (Nori's review, finding 6): the KERNEL clock is set (in memory
+   only, as at boot), no bridge running; shims 2 and 3 and the supervisors, both sides of 4107542399
+   on disk: last 4107542399, late 4107542400 (expected 4107542399, 4107542400)
+   kernel clock set to 2098-06-01 00:00:00 UTC (4052419200)
+  program read mtime 1456703999
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in stat(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  Y13-shim2 file at 2100-02-28 23:59:59 reads exactly 1456703999 (2016-02-28 23:59:59); one second later: full stop
+  program read mtime 1456703999
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in statx(); stopping the program so it never sees a time it cannot trust
+Aborted
+GUEST PASS  Y13-shim3 file at 2100-02-28 23:59:59 reads exactly 1456703999 (2016-02-28 23:59:59); one second later: full stop
+statx K 4107542399
+statx S 1456703999
+stat K 4107542399
+stat S 1456703999
+statx K 4107542400
+stb_guard_exec: FULL STOP - refused in raw statx system call (process 1139): true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact; stopping it so it never sees a time it cannot trust
+Killed
+   exit status 0/137
+GUEST PASS  Y14 supervisors (raw statx and raw stat64): 2100-02-28 23:59:59 reads exactly 1456703999; one second later: full stop (137)
+   kernel clock set to 2100-02-28 23:59:00 UTC (4107542340)
+2016-02-28_Sun
+LOG now=@T1456703940 due=@T1459295940
+  now:      2016-02-28 Sun 23:59:00
+  due:      2016-03-29 Tue 23:59:00
+  due after now?  yes
+  license:        valid
+LOG now=@T1456703940 due=@T1459295940
+  now:      2016-02-28 Sun 23:59:00
+  due:      2016-03-29 Tue 23:59:00
+  due after now?  yes
+  license:        valid
+   (clock after these runs: 4107542340; must still be <= 4107542399 for this test to count)
+GUEST PASS  Y15 kernel clock in the last minute before the limit: shims 2 and 3 run, program time 1456703940 / 1456703940 (2016-02-28 23:59, a Sunday)
+   kernel clock set to 2100-03-01 00:00:00 UTC (4107542400)
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in clock_gettime(); stopping the program so it never sees a time it cannot trust
+Aborted
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in time(); stopping the program so it never sees a time it cannot trust
+Aborted
+time_shift_shim: REFUSED - true time 4107542400 is past 2100-02-28, the last day a shift by whole 28-year cycles keeps the calendar exact
+time_shift_shim: FULL STOP - refused in time(); stopping the program so it never sees a time it cannot trust
+Aborted
+   exit status 134/134/134
+GUEST PASS  Y16 kernel clock at 2100-03-01, no bridge: shims 2 and 3 full stop on the clock read, no time handed over
+   kernel clock restored to 2212876902 (2040-02-15 00:01:42 UTC); expected about 2212876902
+GUEST PASS  Y17 kernel clock restored after the 2100 tests
+== L. Local time with the true year's daylight-saving rules (Nori's review, finding 3)
+   true time 2215879200 (2040-03-20 18:00 UTC: 13:00 CDT in Chicago)
+1984-03-20 13:00 CDT Tue
+   exit status 0
+GUEST PASS  L1 2019 date, Chicago, 56-year shift: 1984-03-20 13:00 CDT (the 1984 rules said 12:00 CST)
+local 1984-03-20 13:00 CDT -0500 Tue
+localtime 1984-03-20 13:00 CDT
+ctime Tue Mar 20 13:00:00 1984
+mktime roundtrip ok
+plus30 1984-04-19 13:00 CDT delta 2592000
+GUEST PASS  L3 ltime under shim 2: localtime, ctime and mktime agree; 30 local days later is still CDT, exactly 30 days
+local 1984-03-20 13:00 CDT -0500 Tue
+localtime 1984-03-20 13:00 CDT
+ctime Tue Mar 20 13:00:00 1984
+mktime roundtrip ok
+plus30 1984-04-19 13:00 CDT delta 2592000
+GUEST PASS  L4 ltime_t64 under shim 3: localtime, ctime and mktime agree; 30 local days later is still CDT, exactly 30 days
+   true time 2210252400 (2040-01-15 15:00 UTC: 12:00 -03 in Sao Paulo)
+2012-01-15 12:00 -0300
+   exit status 0
+GUEST PASS  L2 2019 date, Sao Paulo, 28-year shift: 12:00 -0300 (the 2012 rules said 13:00 -0200)
+   true time 2224778400 (2040-07-01 18:00 UTC)
+2012-07-01 12:00 CST -0600
+   exit status 0
+GUEST PASS  L5 2019 date, Mexico City (no daylight saving since 2022), 28-year shift, July 2040: 12:00 CST (the 2012 rules said 13:00 CDT)
+1984-07-01 11:00 MST -0700
+   exit status 0
+GUEST PASS  L6 2019 date, Arizona (no daylight saving), 56-year shift, July 2040: 11:00 MST
+2012-07-01 13:00 CDT
+GUEST PASS  L7c control: a machine with an old tzdata, no carried copy: 13:00 CDT, daylight saving Mexico ended in 2022
+stb_guard_exec: NOTICE - time-zone rules: the carried tzdata 2026c is used (the machine's is 2019c)
+2012-07-01 12:00 CST
+GUEST PASS  L7 the same through stb_run: the carried tzdata beside the launcher is used (declared): 12:00 CST
+stb_guard_exec: NOTICE - time-zone rules: the carried tzdata 2026c is used (the machine's is of unknown version); zone America/Mexico_City
+2012-07-01 12:00 CST
+GUEST PASS  L8 no TZ set, the machine's default zone is an old copy: named from /etc/localtime and taken from the carried tzdata: 12:00 CST
+== Z. The fail-closed launcher: stb_run checks, then stb_guard_exec guards the start
+2012-02-15_Wed
+   exit status 0
+GUEST PASS  Z1 valid helper through stb_run: 2019 date shows program time 2012-02-15 Wed
+LOG now=@T1329264103 due=@T1331856103
+  now:      2012-02-15 Wed 00:01:43
+  due:      2012-03-16 Fri 00:01:43
+  due after now?  yes
+  license:        valid
+GUEST PASS  Z1b valid helper through stb_run: +30-day date math works
+LOG now=@T1329264103 due=@T1331856103
+  now:      2012-02-15 Wed 00:01:43
+  due:      2012-03-16 Fri 00:01:43
+  due after now?  yes
+  license:        valid
+GUEST PASS  Z1c shim 3 through stb_run with a 64-bit-time program
+stb_run: REFUSED - helper /t/no-such-helper.so: No such file or directory (os error 2); the program was not started
+   exit status 126
+GUEST PASS  Z2 missing helper: refused (126), the program never started
+stb_run: REFUSED - the system loader cannot load the helper into /legacy/date: libstbmissing.so => not found; the program was not started
+   exit status 126
+GUEST PASS  Z3 helper the loader cannot load (missing library): refused by the system loader's check, program never started
+stb_run: REFUSED - /legacy/date is I386 but the helper /z/helper64.so is X86_64; it needs the helper built for its own architecture; the program was not started
+   exit status 126
+GUEST PASS  Z3b an x86-64 helper for an i386 program: refused
+stb_run: REFUSED - /bin/busybox is statically linked; the helper cannot be loaded into it and it would run on true time; the program was not started
+   exit status 126
+GUEST PASS  Z3c a statically linked program: refused
+-- The failure stb_run's checks are there to catch, forced at the moment of start (checks skipped).
+   The loader IGNORES a helper file that is missing or built for another architecture (as CentOS 4 did);
+   it STOPS the program itself when a helper exists but lacks one of its own libraries (Z4e).
+ERROR: ld.so: object '/z/helper64.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS64): ignored.
+1931-09-17
+   exit status 0
+GUEST PASS  Z4a control (CentOS 4 behaviour): the loader ignores a wrong-architecture helper and the program runs unhelped, exit 0, wrong date
+ERROR: ld.so: object '/z/helper64.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS64): ignored.
+Bad system call
+   exit status 159
+GUEST PASS  Z4b the same ignored helper under the guard: the kernel stops the program at its first clock read (SIGSYS), no date
+Bad system call
+   exit status 159
+GUEST PASS  Z4c no helper at all under the guard: stopped at its first clock read, no date
+ERROR: ld.so: object '/z/no-such-helper.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+Bad system call
+   exit status 159
+GUEST PASS  Z4d a missing helper file under the guard: the legacy program is stopped before any date math
+date: error while loading shared libraries: libstbmissing.so: cannot open shared object file: No such file or directory
+   exit status 127
+GUEST PASS  Z4e a helper missing one of its own libraries: the loader itself stops the program (127) before it runs; the launcher (static) is unaffected
+1329264104
+   exit status 0
+   true time on disk 2212876904
+GUEST PASS  Z5 GAP CLOSED (was KNOWN GAP): with no helper, a 64-bit-time program's own file-date read (2212876904 on disk, post-2038) is answered by the supervisors in program time (1329264104)
+== U. Raw stat-family calls through stb_run's supervisors, on this native i386 kernel
+   f2070 on disk: 3170059200 (3170059200 expected)
+RAWSTAT-BEGIN i386-native
+oldstat|abs|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldstat|abs|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldstat|devfd|K|-1|2|
+oldstat|devfd|S|-1|2|
+oldstat|procexe|K|0|0|0200a702ed810100e903e903000000006c3c000068d2e5830d86db6a400e0e6b
+oldstat|procexe|S|0|0|0200a702ed810100e903e903000000006c3c0000e8f53a4f8da93036c0316336
+oldstat|dotdot|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldstat|dotdot|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldstat|rel|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldstat|rel|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldstat|symlink|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldstat|symlink|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldstat|dir|K|0|0|1400af00ed41020000000000000000002800000068d2e58368d2e58368d2e583
+oldstat|dir|S|0|0|1400af00ed410200000000000000000028000000e8f53a4fe8f53a4fe8f53a4f
+oldstat|fifo|K|0|0|1400b300a411010000000000000000000000000068d2e58368d2e58368d2e583
+oldstat|fifo|S|0|0|1400b300a4110100000000000000000000000000e8f53a4fe8f53a4fe8f53a4f
+oldstat|trailslash-file|K|-1|20|
+oldstat|trailslash-file|S|-1|20|
+oldstat|trailslash-dir|K|0|0|1400af00ed41020000000000000000002800000068d2e58368d2e58368d2e583
+oldstat|trailslash-dir|S|0|0|1400af00ed410200000000000000000028000000e8f53a4fe8f53a4fe8f53a4f
+oldstat|trailslash-link|K|-1|20|
+oldstat|trailslash-link|S|-1|20|
+oldstat|missing|K|-1|2|
+oldstat|missing|S|-1|2|
+oldstat|nullpath|K|-1|14|
+oldstat|nullpath|S|-1|14|
+oldstat|empty|K|-1|2|
+oldstat|empty|S|-1|2|
+oldstat|badbuf|K|-1|14|
+oldstat|badbuf|S|-1|14|
+oldstat|badpath|K|-1|14|
+oldstat|badpath|S|-1|14|
+oldstat|notdir|K|-1|20|
+oldstat|notdir|S|-1|20|
+oldlstat|abs|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldlstat|abs|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldlstat|devfd|K|-1|2|
+oldlstat|devfd|S|-1|2|
+oldlstat|procexe|K|0|0|12005a09ffa1010000000000000000000000000068d2e58368d2e58368d2e583
+oldlstat|procexe|S|0|0|12005a09ffa10100000000000000000000000000e8f53a4fe8f53a4fe8f53a4f
+oldlstat|dotdot|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldlstat|dotdot|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldlstat|rel|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldlstat|rel|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldlstat|symlink|K|0|0|1400b200ffa1010000000000000000000500000068d2e58368d2e58368d2e583
+oldlstat|symlink|S|0|0|1400b200ffa10100000000000000000005000000e8f53a4fe8f53a4fe8f53a4f
+oldlstat|dir|K|0|0|1400af00ed41020000000000000000002800000068d2e58368d2e58368d2e583
+oldlstat|dir|S|0|0|1400af00ed410200000000000000000028000000e8f53a4fe8f53a4fe8f53a4f
+oldlstat|fifo|K|0|0|1400b300a411010000000000000000000000000068d2e58368d2e58368d2e583
+oldlstat|fifo|S|0|0|1400b300a4110100000000000000000000000000e8f53a4fe8f53a4fe8f53a4f
+oldlstat|trailslash-file|K|-1|20|
+oldlstat|trailslash-file|S|-1|20|
+oldlstat|trailslash-dir|K|0|0|1400af00ed41020000000000000000002800000068d2e58368d2e58368d2e583
+oldlstat|trailslash-dir|S|0|0|1400af00ed410200000000000000000028000000e8f53a4fe8f53a4fe8f53a4f
+oldlstat|trailslash-link|K|-1|20|
+oldlstat|trailslash-link|S|-1|20|
+oldlstat|missing|K|-1|2|
+oldlstat|missing|S|-1|2|
+oldlstat|nullpath|K|-1|14|
+oldlstat|nullpath|S|-1|14|
+oldlstat|empty|K|-1|2|
+oldlstat|empty|S|-1|2|
+oldlstat|badbuf|K|-1|14|
+oldlstat|badbuf|S|-1|14|
+oldlstat|badpath|K|-1|14|
+oldlstat|badpath|S|-1|14|
+oldlstat|notdir|K|-1|20|
+oldlstat|notdir|S|-1|20|
+oldfstat|file|K|0|0|1400b000a4810100000000000000000000000000c008b671c008b67168d2e583
+oldfstat|file|S|0|0|1400b000a4810100000000000000000000000000402c0b3d402c0b3de8f53a4f
+oldfstat|dirfd|K|0|0|1400ae00ed41030000000000000000008c00000068d2e58368d2e58368d2e583
+oldfstat|dirfd|S|0|0|1400ae00ed41030000000000000000008c000000e8f53a4fe8f53a4fe8f53a4f
+oldfstat|fifofd|K|0|0|1400b300a411010000000000000000000000000068d2e58368d2e58368d2e583
+oldfstat|fifofd|S|0|0|1400b300a4110100000000000000000000000000e8f53a4fe8f53a4fe8f53a4f
+oldfstat|stdin|K|0|0|0200030080210100000000000105000000000000d3c1d86a68d2e5833f0e0e6b
+oldfstat|stdin|S|0|0|020003008021010000000000010500000000000053e52d36e8f53a4fbf316336
+oldfstat|badfd|K|-1|9|
+oldfstat|badfd|S|-1|9|
+oldfstat|negfd|K|-1|9|
+oldfstat|negfd|S|-1|9|
+oldfstat|badbuf|K|-1|14|
+oldfstat|badbuf|S|-1|14|
+stat|abs|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+stat|abs|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+stat|devfd|K|-1|2|
+stat|devfd|S|-1|2|
+stat|procexe|K|0|0|02000000a7020000ed810100e903e903000000006c3c0000001000002000000068d2e5835907af2f0d86db6a00000000400e0e6b82c68e2a0000000000000000
+stat|procexe|S|0|0|02000000a7020000ed810100e903e903000000006c3c00000010000020000000e8f53a4f5907af2f8da9303600000000c031633682c68e2a0000000000000000
+stat|dotdot|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+stat|dotdot|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+stat|rel|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+stat|rel|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+stat|symlink|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+stat|symlink|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+stat|dir|K|0|0|14000000af000000ed410200000000000000000028000000001000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2a0000000000000000
+stat|dir|S|0|0|14000000af000000ed4102000000000000000000280000000010000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2a0000000000000000
+stat|fifo|K|0|0|14000000b3000000a4110100000000000000000000000000001000000000000068d2e5839a13502e68d2e5839a13502e68d2e5839a13502e0000000000000000
+stat|fifo|S|0|0|14000000b3000000a41101000000000000000000000000000010000000000000e8f53a4f9a13502ee8f53a4f9a13502ee8f53a4f9a13502e0000000000000000
+stat|trailslash-file|K|-1|20|
+stat|trailslash-file|S|-1|20|
+stat|trailslash-dir|K|0|0|14000000af000000ed410200000000000000000028000000001000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2a0000000000000000
+stat|trailslash-dir|S|0|0|14000000af000000ed4102000000000000000000280000000010000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2a0000000000000000
+stat|trailslash-link|K|-1|20|
+stat|trailslash-link|S|-1|20|
+stat|missing|K|-1|2|
+stat|missing|S|-1|2|
+stat|nullpath|K|-1|14|
+stat|nullpath|S|-1|14|
+stat|empty|K|-1|2|
+stat|empty|S|-1|2|
+stat|badbuf|K|-1|14|
+stat|badbuf|S|-1|14|
+stat|badpath|K|-1|14|
+stat|badpath|S|-1|14|
+stat|notdir|K|-1|20|
+stat|notdir|S|-1|20|
+lstat|abs|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+lstat|abs|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+lstat|devfd|K|-1|2|
+lstat|devfd|S|-1|2|
+lstat|procexe|K|0|0|120000005a090000ffa10100000000000000000000000000000400000000000068d2e583d7ca783168d2e5839788693168d2e583978869310000000000000000
+lstat|procexe|S|0|0|120000005a090000ffa101000000000000000000000000000004000000000000e8f53a4fd7ca7831e8f53a4f97886931e8f53a4f978869310000000000000000
+lstat|dotdot|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+lstat|dotdot|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+lstat|rel|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+lstat|rel|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+lstat|symlink|K|0|0|14000000b2000000ffa10100000000000000000005000000001000000000000068d2e583d6dcf23168d2e583da43e52d68d2e583da43e52d0000000000000000
+lstat|symlink|S|0|0|14000000b2000000ffa101000000000000000000050000000010000000000000e8f53a4fd6dcf231e8f53a4fda43e52de8f53a4fda43e52d0000000000000000
+lstat|dir|K|0|0|14000000af000000ed410200000000000000000028000000001000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2a0000000000000000
+lstat|dir|S|0|0|14000000af000000ed4102000000000000000000280000000010000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2a0000000000000000
+lstat|fifo|K|0|0|14000000b3000000a4110100000000000000000000000000001000000000000068d2e5839a13502e68d2e5839a13502e68d2e5839a13502e0000000000000000
+lstat|fifo|S|0|0|14000000b3000000a41101000000000000000000000000000010000000000000e8f53a4f9a13502ee8f53a4f9a13502ee8f53a4f9a13502e0000000000000000
+lstat|trailslash-file|K|-1|20|
+lstat|trailslash-file|S|-1|20|
+lstat|trailslash-dir|K|0|0|14000000af000000ed410200000000000000000028000000001000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2a0000000000000000
+lstat|trailslash-dir|S|0|0|14000000af000000ed4102000000000000000000280000000010000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2a0000000000000000
+lstat|trailslash-link|K|-1|20|
+lstat|trailslash-link|S|-1|20|
+lstat|missing|K|-1|2|
+lstat|missing|S|-1|2|
+lstat|nullpath|K|-1|14|
+lstat|nullpath|S|-1|14|
+lstat|empty|K|-1|2|
+lstat|empty|S|-1|2|
+lstat|badbuf|K|-1|14|
+lstat|badbuf|S|-1|14|
+lstat|badpath|K|-1|14|
+lstat|badpath|S|-1|14|
+lstat|notdir|K|-1|20|
+lstat|notdir|S|-1|20|
+fstat|file|K|0|0|14000000b0000000a48101000000000000000000000000000010000000000000c008b67100000000c008b6710000000068d2e5835c801b2c0000000000000000
+fstat|file|S|0|0|14000000b0000000a48101000000000000000000000000000010000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2c0000000000000000
+fstat|dirfd|K|0|0|14000000ae000000ed41030000000000000000008c000000001000000000000068d2e5835d53ea2a68d2e5839a13502e68d2e5839a13502e0000000000000000
+fstat|dirfd|S|0|0|14000000ae000000ed41030000000000000000008c0000000010000000000000e8f53a4f5d53ea2ae8f53a4f9a13502ee8f53a4f9a13502e0000000000000000
+fstat|fifofd|K|0|0|14000000b3000000a4110100000000000000000000000000001000000000000068d2e5839a13502e68d2e5839a13502e68d2e5839a13502e0000000000000000
+fstat|fifofd|S|0|0|14000000b3000000a41101000000000000000000000000000010000000000000e8f53a4f9a13502ee8f53a4f9a13502ee8f53a4f9a13502e0000000000000000
+fstat|stdin|K|0|0|0200000003000000802101000000000001050000000000000010000000000000d3c1d86a0000000068d2e583000000003f0e0e6b414fa8360000000000000000
+fstat|stdin|S|0|0|020000000300000080210100000000000105000000000000001000000000000053e52d3600000000e8f53a4f00000000bf316336414fa8360000000000000000
+fstat|badfd|K|-1|9|
+fstat|badfd|S|-1|9|
+fstat|negfd|K|-1|9|
+fstat|negfd|S|-1|9|
+fstat|badbuf|K|-1|14|
+fstat|badbuf|S|-1|14|
+stat64|abs|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+stat64|abs|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+stat64|devfd|K|-1|2|
+stat64|devfd|S|-1|2|
+stat64|procexe|K|0|0|020000000000000000000000a7020000ed81000001000000e9030000e90300000000000000000000000000006c3c00000000000000100000200000000000000068d2e5835907af2f0d86db6a00000000400e0e6b82c68e2aa702000000000000
+stat64|procexe|S|0|0|020000000000000000000000a7020000ed81000001000000e9030000e90300000000000000000000000000006c3c000000000000001000002000000000000000e8f53a4f5907af2f8da9303600000000c031633682c68e2aa702000000000000
+stat64|dotdot|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+stat64|dotdot|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+stat64|rel|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+stat64|rel|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+stat64|symlink|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+stat64|symlink|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+stat64|dir|K|0|0|140000000000000000000000af000000ed410000020000000000000000000000000000000000000000000000280000000000000000100000000000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2aaf00000000000000
+stat64|dir|S|0|0|140000000000000000000000af000000ed4100000200000000000000000000000000000000000000000000002800000000000000001000000000000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2aaf00000000000000
+stat64|fifo|K|0|0|140000000000000000000000b3000000a4110000010000000000000000000000000000000000000000000000000000000000000000100000000000000000000068d2e5839a13502e68d2e5839a13502e68d2e5839a13502eb300000000000000
+stat64|fifo|S|0|0|140000000000000000000000b3000000a41100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000e8f53a4f9a13502ee8f53a4f9a13502ee8f53a4f9a13502eb300000000000000
+stat64|trailslash-file|K|-1|20|
+stat64|trailslash-file|S|-1|20|
+stat64|trailslash-dir|K|0|0|140000000000000000000000af000000ed410000020000000000000000000000000000000000000000000000280000000000000000100000000000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2aaf00000000000000
+stat64|trailslash-dir|S|0|0|140000000000000000000000af000000ed4100000200000000000000000000000000000000000000000000002800000000000000001000000000000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2aaf00000000000000
+stat64|trailslash-link|K|-1|20|
+stat64|trailslash-link|S|-1|20|
+stat64|missing|K|-1|2|
+stat64|missing|S|-1|2|
+stat64|nullpath|K|-1|14|
+stat64|nullpath|S|-1|14|
+stat64|empty|K|-1|2|
+stat64|empty|S|-1|2|
+stat64|badbuf|K|-1|14|
+stat64|badbuf|S|-1|14|
+stat64|badpath|K|-1|14|
+stat64|badpath|S|-1|14|
+stat64|notdir|K|-1|20|
+stat64|notdir|S|-1|20|
+lstat64|abs|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+lstat64|abs|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+lstat64|devfd|K|-1|2|
+lstat64|devfd|S|-1|2|
+lstat64|procexe|K|0|0|1200000000000000000000005a090000ffa10000010000000000000000000000000000000000000000000000000000000000000000040000000000000000000068d2e583d7ca783168d2e5839788693168d2e583978869315a09000000000000
+lstat64|procexe|S|0|0|1200000000000000000000005a090000ffa100000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000e8f53a4fd7ca7831e8f53a4f97886931e8f53a4f978869315a09000000000000
+lstat64|dotdot|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+lstat64|dotdot|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+lstat64|rel|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+lstat64|rel|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+lstat64|symlink|K|0|0|140000000000000000000000b2000000ffa10000010000000000000000000000000000000000000000000000050000000000000000100000000000000000000068d2e583d6dcf23168d2e583da43e52d68d2e583da43e52db200000000000000
+lstat64|symlink|S|0|0|140000000000000000000000b2000000ffa100000100000000000000000000000000000000000000000000000500000000000000001000000000000000000000e8f53a4fd6dcf231e8f53a4fda43e52de8f53a4fda43e52db200000000000000
+lstat64|dir|K|0|0|140000000000000000000000af000000ed410000020000000000000000000000000000000000000000000000280000000000000000100000000000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2aaf00000000000000
+lstat64|dir|S|0|0|140000000000000000000000af000000ed4100000200000000000000000000000000000000000000000000002800000000000000001000000000000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2aaf00000000000000
+lstat64|fifo|K|0|0|140000000000000000000000b3000000a4110000010000000000000000000000000000000000000000000000000000000000000000100000000000000000000068d2e5839a13502e68d2e5839a13502e68d2e5839a13502eb300000000000000
+lstat64|fifo|S|0|0|140000000000000000000000b3000000a41100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000e8f53a4f9a13502ee8f53a4f9a13502ee8f53a4f9a13502eb300000000000000
+lstat64|trailslash-file|K|-1|20|
+lstat64|trailslash-file|S|-1|20|
+lstat64|trailslash-dir|K|0|0|140000000000000000000000af000000ed410000020000000000000000000000000000000000000000000000280000000000000000100000000000000000000068d2e5835d53ea2a68d2e5835d53ea2a68d2e5835d53ea2aaf00000000000000
+lstat64|trailslash-dir|S|0|0|140000000000000000000000af000000ed4100000200000000000000000000000000000000000000000000002800000000000000001000000000000000000000e8f53a4f5d53ea2ae8f53a4f5d53ea2ae8f53a4f5d53ea2aaf00000000000000
+lstat64|trailslash-link|K|-1|20|
+lstat64|trailslash-link|S|-1|20|
+lstat64|missing|K|-1|2|
+lstat64|missing|S|-1|2|
+lstat64|nullpath|K|-1|14|
+lstat64|nullpath|S|-1|14|
+lstat64|empty|K|-1|2|
+lstat64|empty|S|-1|2|
+lstat64|badbuf|K|-1|14|
+lstat64|badbuf|S|-1|14|
+lstat64|badpath|K|-1|14|
+lstat64|badpath|S|-1|14|
+lstat64|notdir|K|-1|20|
+lstat64|notdir|S|-1|20|
+fstat64|file|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstat64|file|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstat64|dirfd|K|0|0|140000000000000000000000ae000000ed4100000300000000000000000000000000000000000000000000008c0000000000000000100000000000000000000068d2e5835d53ea2a68d2e5839a13502e68d2e5839a13502eae00000000000000
+fstat64|dirfd|S|0|0|140000000000000000000000ae000000ed4100000300000000000000000000000000000000000000000000008c00000000000000001000000000000000000000e8f53a4f5d53ea2ae8f53a4f9a13502ee8f53a4f9a13502eae00000000000000
+fstat64|fifofd|K|0|0|140000000000000000000000b3000000a4110000010000000000000000000000000000000000000000000000000000000000000000100000000000000000000068d2e5839a13502e68d2e5839a13502e68d2e5839a13502eb300000000000000
+fstat64|fifofd|S|0|0|140000000000000000000000b3000000a41100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000e8f53a4f9a13502ee8f53a4f9a13502ee8f53a4f9a13502eb300000000000000
+fstat64|stdin|K|0|0|02000000000000000000000003000000802100000100000000000000000000000105000000000000000000000000000000000000001000000000000000000000d3c1d86a0000000068d2e583000000003f0e0e6b414fa8360300000000000000
+fstat64|stdin|S|0|0|0200000000000000000000000300000080210000010000000000000000000000010500000000000000000000000000000000000000100000000000000000000053e52d3600000000e8f53a4f00000000bf316336414fa8360300000000000000
+fstat64|badfd|K|-1|9|
+fstat64|badfd|S|-1|9|
+fstat64|negfd|K|-1|9|
+fstat64|negfd|S|-1|9|
+fstat64|badbuf|K|-1|14|
+fstat64|badbuf|S|-1|14|
+fstatat64|cwd-rel|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|cwd-rel|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstatat64|dirfd-rel|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|dirfd-rel|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstatat64|nofollow|K|0|0|140000000000000000000000b2000000ffa10000010000000000000000000000000000000000000000000000050000000000000000100000000000000000000068d2e583d6dcf23168d2e583da43e52d68d2e583da43e52db200000000000000
+fstatat64|nofollow|S|0|0|140000000000000000000000b2000000ffa100000100000000000000000000000000000000000000000000000500000000000000001000000000000000000000e8f53a4fd6dcf231e8f53a4fda43e52de8f53a4fda43e52db200000000000000
+fstatat64|follow|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|follow|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstatat64|devfd-nofollow|K|-1|2|
+fstatat64|devfd-nofollow|S|-1|2|
+fstatat64|empty-fd|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|empty-fd|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstatat64|empty-cwd|K|0|0|140000000000000000000000ae000000ed4100000300000000000000000000000000000000000000000000008c0000000000000000100000000000000000000068d2e5835d53ea2a68d2e5839a13502e68d2e5839a13502eae00000000000000
+fstatat64|empty-cwd|S|0|0|140000000000000000000000ae000000ed4100000300000000000000000000000000000000000000000000008c00000000000000001000000000000000000000e8f53a4f5d53ea2ae8f53a4f9a13502ee8f53a4f9a13502eae00000000000000
+fstatat64|empty-noflag|K|-1|2|
+fstatat64|empty-noflag|S|-1|2|
+fstatat64|null-emptyflag|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|null-emptyflag|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstatat64|filedirfd|K|-1|20|
+fstatat64|filedirfd|S|-1|20|
+fstatat64|syncflag|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|syncflag|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+fstatat64|badflags|K|-1|22|
+fstatat64|badflags|S|-1|22|
+fstatat64|baddirfd|K|-1|9|
+fstatat64|baddirfd|S|-1|9|
+fstatat64|abs-baddirfd|K|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000c008b67100000000c008b6710000000068d2e5835c801b2cb000000000000000
+fstatat64|abs-baddirfd|S|0|0|140000000000000000000000b0000000a48100000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000402c0b3d00000000402c0b3d00000000e8f53a4f5c801b2cb000000000000000
+statx|basic|K|0|0|ff170000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000c008b6710000000000000000000000000000000000000000000000000000000068d2e583000000005c801b2c00000000c008b6710000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|basic|S|0|0|ff170000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000402c0b3d00000000000000000000000000000000000000000000000000000000e8f53a4f000000005c801b2c00000000402c0b3d0000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|all|K|0|0|ff1f0000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000c008b67100000000000000000000000068d2e583000000001c3e0c2c0000000068d2e583000000005c801b2c00000000c008b6710000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|all|S|0|0|ff1f0000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000402c0b3d000000000000000000000000e8f53a4f000000001c3e0c2c00000000e8f53a4f000000005c801b2c00000000402c0b3d0000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|mtime-only|K|0|0|ff170000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000c008b6710000000000000000000000000000000000000000000000000000000068d2e583000000005c801b2c00000000c008b6710000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|mtime-only|S|0|0|ff170000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000402c0b3d00000000000000000000000000000000000000000000000000000000e8f53a4f000000005c801b2c00000000402c0b3d0000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|nofollow|K|0|0|ff170000001000000000000000000000010000000000000000000000ffa10000b20000000000000005000000000000000000000000000000703020000000000068d2e58300000000d6dcf231000000000000000000000000000000000000000068d2e58300000000da43e52d0000000068d2e58300000000da43e52d000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|nofollow|S|0|0|ff170000001000000000000000000000010000000000000000000000ffa10000b200000000000000050000000000000000000000000000007030200000000000e8f53a4f00000000d6dcf2310000000000000000000000000000000000000000e8f53a4f00000000da43e52d00000000e8f53a4f00000000da43e52d000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|empty-fd|K|0|0|ff170000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000c008b6710000000000000000000000000000000000000000000000000000000068d2e583000000005c801b2c00000000c008b6710000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|empty-fd|S|0|0|ff170000001000000000000000000000010000000000000000000000a4810000b000000000000000000000000000000000000000000000007030200000000000402c0b3d00000000000000000000000000000000000000000000000000000000e8f53a4f000000005c801b2c00000000402c0b3d0000000000000000000000000000000000000000000000001400000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+statx|devfd|K|-1|2|
+statx|devfd|S|-1|2|
+statx|missing|K|-1|2|
+statx|missing|S|-1|2|
+statx|badflags|K|-1|22|
+statx|badflags|S|-1|22|
+statx|bothsync|K|-1|22|
+statx|bothsync|S|-1|22|
+statx|reservedmask|K|-1|22|
+statx|reservedmask|S|-1|22|
+statx|badbuf|K|-1|14|
+statx|badbuf|S|-1|14|
+RAWSTAT-END i386-native
+GUEST PASS  U1n every raw stat-family call answered (byte-for-byte check: host, after boot)
+year 2002
+GUEST PASS  U3n raw statx of a 2030 file: 2002
+stb_guard_exec: FULL STOP - refused in raw statx system call (process 1345): file time 3170059200 minus shift 883612800 does not fit a 32-bit field; stopping it so it never sees a time it cannot trust
+Killed
+   exit status 137
+GUEST PASS  U4n a 2070 file: full stop (137), no value handed over
+io_uring_setup returned -1 errno 38 (Function not implemented)
+GUEST PASS  U14n io_uring_setup -> ENOSYS
+thread-self rc 0/0 ino match: yes
+thread is not the leader: yes
+GUEST PASS  U15n /proc/thread-self resolved for the calling thread
+   front 1366 A 1367 B 1368 guard 1369
+stb_guard_exec: NOTICE - one time supervisor stopped; the other keeps answering and the crossing guard keeps the program safe
+done 60 year 2002
+GUEST PASS  U9n supervisor A killed mid-run: B answered all 60 reads (2002)
+Aborted
+stb_guard_exec: NOTICE - one time supervisor stopped; the other keeps answering and the crossing guard keeps the program safe
+stb_guard_exec: FAULT - both time supervisors have stopped; the crossing guard is stopping the program so no call is left waiting and none gets an answer it cannot trust
+GUEST PASS  U12n both supervisors killed: the crossing guard declared a FAULT and stopped the program (134)
+stb_guard_exec: REFUSED - process 1436 tried to set the clock (stime); refused as 'not permitted', the clock is unchanged
+stime(NULL)                rc -1 errno 1
+stb_guard_exec: REFUSED - process 1436 tried to set the clock (settimeofday); refused as 'not permitted', the clock is unchanged
+settimeofday(NULL,NULL)    rc -1 errno 1
+stb_guard_exec: REFUSED - process 1436 tried to set the clock (clock_settime); refused as 'not permitted', the clock is unchanged
+clock_settime(NULL)        rc -1 errno 1
+stb_guard_exec: REFUSED - process 1436 tried to set the clock (clock_settime64); refused as 'not permitted', the clock is unchanged
+clock_settime64(true now)  rc -1 errno 1
+stb_guard_exec: REFUSED - process 1436 tried to set the clock (adjtimex); refused as 'not permitted', the clock is unchanged
+adjtimex(ADJ_MAXERROR)     rc -1 errno 1
+stb_guard_exec: REFUSED - process 1436 tried to set the clock (clock_adjtime); refused as 'not permitted', the clock is unchanged
+clock_adjtime(ADJ_MAXERROR) rc -1 errno 1
+stb_guard_exec: REFUSED - process 1436 keeps trying to set the clock; further refusals are not shown
+clock_adjtime64(ADJ_MAXERROR) rc -1 errno 1
+ioctl RTC_SET_TIME(-1,NULL) rc -1 errno 1
+ioctl FIONREAD(-1) control rc -1 errno 9
+adjtimex read (old)        rc 5 errno 0 delta 883612800
+clock_adjtime64 read       rc 5 errno 0 delta 883612800
+GUEST PASS  U20n all 8 ways to set the clock refused (not permitted) and declared; adjtimex reads in program time
+-- without:
+btime 2212876796
+btime-openat2 2212876796
+drvrtc-year 2026
+since_epoch 1796083375
+sysdate-year 2026
+rtc_rd_time-year 2026
+so_timestamp rc 0 errno 0
+so_timestampns rc 0 errno 0
+so_reuseaddr-control rc 0 errno 0
+socketcall-timestamp rc 0 errno 0
+socketcall-reuseaddr-control rc 0 errno 0
+siocgstamp rc -1 errno 2
+control-open ok
+-- with:
+btime 1329263996
+btime-openat2 1329263996
+drvrtc-year 1998
+since_epoch 912470575
+sysdate-year 1998
+rtc_rd_time-year 1998
+stb_guard_exec: REFUSED - process 1451 tried to turn on kernel receive timestamps, which carry true time; refused as 'option not available'
+so_timestamp rc -1 errno 92
+stb_guard_exec: REFUSED - process 1451 tried to turn on kernel receive timestamps, which carry true time; refused as 'option not available'
+so_timestampns rc -1 errno 92
+so_reuseaddr-control rc 0 errno 0
+stb_guard_exec: REFUSED - process 1451 tried to turn on kernel receive timestamps, which carry true time; refused as 'option not available'
+socketcall-timestamp rc -1 errno 92
+socketcall-reuseaddr-control rc 0 errno 0
+stb_guard_exec: REFUSED - process 1451 asked for a received packet's kernel timestamp, which is true time; refused as 'no timestamp available'
+siocgstamp rc -1 errno 2
+control-open ok
+GUEST PASS  U21n boot time, /proc/driver/rtc, /sys rtc files and RTC_RD_TIME all in program time (2040 reads 2012); socket timestamps refused and declared
+libc stat()            2002
+libc fstat()           2002
+raw statx syscall      2002
+nftw callback          2002
+ftw callback           2002
+fts_read               2002
+GUEST PASS  U19n_time32 stb_run with the helper: every route reads 2002, including the raw statx that was the known gap
+libc stat()            2002
+libc fstat()           2002
+raw statx syscall      2002
+nftw callback          2002
+ftw callback           2002
+fts_read               2002
+GUEST PASS  U19n_lfs stb_run with the helper: every route reads 2002, including the raw statx that was the known gap
+libc stat()            2002
+libc fstat()           2002
+raw statx syscall      2002
+nftw callback          2002
+ftw callback           2002
+fts_read               2002
+GUEST PASS  U19n_t64 stb_run with the helper: every route reads 2002, including the raw statx that was the known gap
+GUEST DONE 0 failed
+== Live crossing: kernel clock set to 2038-01-19 03:13:07 UTC (in memory only)
+Linux (none) 6.12.114-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-10-21 13:44:51 i686 GNU/Linux
+guest kernel clock at start: 2147483587 (2038-01-19 03:13:07 UTC); 32-bit limit 2147483647 is 60 s away
+  kernel clock 2147483644 (2038-01-19 03:14:04)
+  kernel clock 2147483645 (2038-01-19 03:14:05)
+  kernel clock 2147483646 (2038-01-19 03:14:06)
+  kernel clock 2147483647 (2038-01-19 03:14:07)
+  kernel clock 2147483648 (2038-01-19 03:14:08)
+  kernel clock 2147483649 (2038-01-19 03:14:09)
+  kernel clock 2147483650 (2038-01-19 03:14:10)
+== the kernel clock has crossed 2038-01-19 03:14:07 UTC; programs still running
+guest kernel clock at end: 2147483728 (2038-01-19 03:15:28 UTC)
+---- summaries
+SUMMARY [no-helper-32bit] reads=517 errors=276 backward=0 jumps=0 wraps=0 timers=WRONG
+SUMMARY [shim2] reads=517 errors=0 backward=0 jumps=0 wraps=0 timers=ok
+SUMMARY [shim3-64bit-time] reads=517 errors=0 backward=0 jumps=0 wraps=0 timers=ok
+SUMMARY [no-helper-64bit] reads=518 errors=0 backward=0 jumps=0 wraps=1 timers=ok
+SUMMARY [bridge-shim2] reads=517 errors=0 backward=0 jumps=0 wraps=0 timers=ok
+---- bridge stderr
+Anchoring: OFF (bridge time is not externally verified)
+Listening on /run/stb/bridge.sock; FIXED enabled for test only
+Self-check: FAULT if the time source moves backward or stalls longer than 1000 ms
+(bridge still running)
+---- c1.log
+[no-helper-32bit] start: program clock 2147483587 (2038-01-19 03:13:07), time_t is 4 bytes
+[no-helper-32bit] +  0.1s program clock 2147483587 (2038-01-19 03:13:07)
+[no-helper-32bit] +  5.2s program clock 2147483592 (2038-01-19 03:13:12)
+[no-helper-32bit] + 10.2s program clock 2147483597 (2038-01-19 03:13:17)
+[no-helper-32bit] + 15.2s program clock 2147483602 (2038-01-19 03:13:22)
+[no-helper-32bit] + 20.2s program clock 2147483607 (2038-01-19 03:13:27)
+[no-helper-32bit] + 25.2s program clock 2147483612 (2038-01-19 03:13:32)
+[no-helper-32bit] + 30.2s program clock 2147483617 (2038-01-19 03:13:37)
+[no-helper-32bit] + 35.0s program clock 2147483622 (2038-01-19 03:13:42)
+[no-helper-32bit] + 40.0s program clock 2147483627 (2038-01-19 03:13:47)
+[no-helper-32bit] + 45.1s program clock 2147483632 (2038-01-19 03:13:52)
+[no-helper-32bit] + 50.1s program clock 2147483637 (2038-01-19 03:13:57)
+[no-helper-32bit] + 55.1s program clock 2147483642 (2038-01-19 03:14:02)
+[no-helper-32bit] + 60.1s program clock 2147483647 (2038-01-19 03:14:07)
+[no-helper-32bit] +60.9s ERROR: the program could not get the time (Value too large for defined data type)
+[no-helper-32bit] +61.1s ERROR: the program could not get the time (Value too large for defined data type)
+[no-helper-32bit] +61.4s ERROR: the program could not get the time (Value too large for defined data type)
+[no-helper-32bit] +61.6s ERROR: the program could not get the time (Value too large for defined data type)
+[no-helper-32bit] +61.9s ERROR: the program could not get the time (Value too large for defined data type)
+[no-helper-32bit] timer clock_nanosleep ABSTIME  deadline +70 s, fired at +0.13 s WRONG
+[no-helper-32bit] timer pthread_cond_timedwait   deadline +80 s, fired at +0.13 s WRONG
+[no-helper-32bit] timer timerfd ABSTIME          deadline +90 s, fired at +0.13 s WRONG
+SUMMARY [no-helper-32bit] reads=517 errors=276 backward=0 jumps=0 wraps=0 timers=WRONG
+---- c2.log
+[shim2] start: program clock 1263870787 (2010-01-19 03:13:07), time_t is 4 bytes
+[shim2] +  0.1s program clock 1263870787 (2010-01-19 03:13:07)
+[shim2] +  5.1s program clock 1263870792 (2010-01-19 03:13:12)
+[shim2] + 10.2s program clock 1263870797 (2010-01-19 03:13:17)
+[shim2] + 15.2s program clock 1263870802 (2010-01-19 03:13:22)
+[shim2] + 20.2s program clock 1263870807 (2010-01-19 03:13:27)
+[shim2] + 25.2s program clock 1263870812 (2010-01-19 03:13:32)
+[shim2] + 30.2s program clock 1263870817 (2010-01-19 03:13:37)
+[shim2] + 35.2s program clock 1263870822 (2010-01-19 03:13:42)
+[shim2] + 40.0s program clock 1263870827 (2010-01-19 03:13:47)
+[shim2] + 45.0s program clock 1263870832 (2010-01-19 03:13:52)
+[shim2] + 50.1s program clock 1263870837 (2010-01-19 03:13:57)
+[shim2] + 55.1s program clock 1263870842 (2010-01-19 03:14:02)
+[shim2] + 60.1s program clock 1263870847 (2010-01-19 03:14:07)
+[shim2] + 65.1s program clock 1263870852 (2010-01-19 03:14:12)
+[shim2] + 70.1s program clock 1263870857 (2010-01-19 03:14:17)
+[shim2] + 75.2s program clock 1263870862 (2010-01-19 03:14:22)
+[shim2] + 80.2s program clock 1263870867 (2010-01-19 03:14:27)
+[shim2] + 85.2s program clock 1263870872 (2010-01-19 03:14:32)
+[shim2] + 90.2s program clock 1263870877 (2010-01-19 03:14:37)
+[shim2] + 95.0s program clock 1263870882 (2010-01-19 03:14:42)
+[shim2] +100.0s program clock 1263870887 (2010-01-19 03:14:47)
+[shim2] +105.0s program clock 1263870892 (2010-01-19 03:14:52)
+[shim2] +110.1s program clock 1263870897 (2010-01-19 03:14:57)
+[shim2] +115.1s program clock 1263870902 (2010-01-19 03:15:02)
+[shim2] +120.1s program clock 1263870907 (2010-01-19 03:15:07)
+[shim2] +125.1s program clock 1263870912 (2010-01-19 03:15:12)
+[shim2] timer clock_nanosleep ABSTIME  deadline +70 s, fired at +70.00 s OK
+[shim2] timer pthread_cond_timedwait   deadline +80 s, fired at +80.00 s OK
+[shim2] timer timerfd ABSTIME          deadline +90 s, fired at +90.00 s OK
+SUMMARY [shim2] reads=517 errors=0 backward=0 jumps=0 wraps=0 timers=ok
+---- c3.log
+[shim3-64bit-time] start: program clock 1263870787 (2010-01-19 03:13:07), time_t is 8 bytes
+[shim3-64bit-time] +  0.0s program clock 1263870787 (2010-01-19 03:13:07)
+[shim3-64bit-time] +  5.1s program clock 1263870792 (2010-01-19 03:13:12)
+[shim3-64bit-time] + 10.1s program clock 1263870797 (2010-01-19 03:13:17)
+[shim3-64bit-time] + 15.1s program clock 1263870802 (2010-01-19 03:13:22)
+[shim3-64bit-time] + 20.1s program clock 1263870807 (2010-01-19 03:13:27)
+[shim3-64bit-time] + 25.1s program clock 1263870812 (2010-01-19 03:13:32)
+[shim3-64bit-time] + 30.1s program clock 1263870817 (2010-01-19 03:13:37)
+[shim3-64bit-time] + 35.2s program clock 1263870822 (2010-01-19 03:13:42)
+[shim3-64bit-time] + 40.2s program clock 1263870827 (2010-01-19 03:13:47)
+[shim3-64bit-time] + 45.2s program clock 1263870832 (2010-01-19 03:13:52)
+[shim3-64bit-time] + 50.2s program clock 1263870837 (2010-01-19 03:13:57)
+[shim3-64bit-time] + 55.2s program clock 1263870842 (2010-01-19 03:14:02)
+[shim3-64bit-time] + 60.0s program clock 1263870847 (2010-01-19 03:14:07)
+[shim3-64bit-time] + 65.0s program clock 1263870852 (2010-01-19 03:14:12)
+[shim3-64bit-time] + 70.1s program clock 1263870857 (2010-01-19 03:14:17)
+[shim3-64bit-time] + 75.1s program clock 1263870862 (2010-01-19 03:14:22)
+[shim3-64bit-time] + 80.1s program clock 1263870867 (2010-01-19 03:14:27)
+[shim3-64bit-time] + 85.1s program clock 1263870872 (2010-01-19 03:14:32)
+[shim3-64bit-time] + 90.2s program clock 1263870877 (2010-01-19 03:14:37)
+[shim3-64bit-time] + 95.2s program clock 1263870882 (2010-01-19 03:14:42)
+[shim3-64bit-time] +100.2s program clock 1263870887 (2010-01-19 03:14:47)
+[shim3-64bit-time] +105.2s program clock 1263870892 (2010-01-19 03:14:52)
+[shim3-64bit-time] +110.0s program clock 1263870897 (2010-01-19 03:14:57)
+[shim3-64bit-time] +115.0s program clock 1263870902 (2010-01-19 03:15:02)
+[shim3-64bit-time] +120.0s program clock 1263870907 (2010-01-19 03:15:07)
+[shim3-64bit-time] +125.1s program clock 1263870912 (2010-01-19 03:15:12)
+[shim3-64bit-time] timer clock_nanosleep ABSTIME  deadline +70 s, fired at +70.00 s OK
+[shim3-64bit-time] timer pthread_cond_timedwait   deadline +80 s, fired at +80.01 s OK
+[shim3-64bit-time] timer timerfd ABSTIME          deadline +90 s, fired at +90.00 s OK
+SUMMARY [shim3-64bit-time] reads=517 errors=0 backward=0 jumps=0 wraps=0 timers=ok
+---- c3c.log
+[no-helper-64bit] start: program clock 2147483587 (2038-01-19 03:13:07), time_t is 8 bytes
+[no-helper-64bit] +  0.1s program clock 2147483587 (2038-01-19 03:13:07)
+[no-helper-64bit] +  5.1s program clock 2147483592 (2038-01-19 03:13:12)
+[no-helper-64bit] + 10.1s program clock 2147483597 (2038-01-19 03:13:17)
+[no-helper-64bit] + 15.1s program clock 2147483602 (2038-01-19 03:13:22)
+[no-helper-64bit] + 20.2s program clock 2147483607 (2038-01-19 03:13:27)
+[no-helper-64bit] + 25.2s program clock 2147483612 (2038-01-19 03:13:32)
+[no-helper-64bit] + 30.0s program clock 2147483617 (2038-01-19 03:13:37)
+[no-helper-64bit] + 35.0s program clock 2147483622 (2038-01-19 03:13:42)
+[no-helper-64bit] + 40.1s program clock 2147483627 (2038-01-19 03:13:47)
+[no-helper-64bit] + 45.1s program clock 2147483632 (2038-01-19 03:13:52)
+[no-helper-64bit] + 50.1s program clock 2147483637 (2038-01-19 03:13:57)
+[no-helper-64bit] + 55.1s program clock 2147483642 (2038-01-19 03:14:02)
+[no-helper-64bit] + 60.1s program clock 2147483647 (2038-01-19 03:14:07)
+[no-helper-64bit] +60.9s 32-BIT FIELD WRAPPED: 2147483647 -> -2147483648 (1901-12-13 20:45:52)
+[no-helper-64bit] + 65.2s program clock 2147483652 (2038-01-19 03:14:12)
+[no-helper-64bit] + 70.2s program clock 2147483657 (2038-01-19 03:14:17)
+[no-helper-64bit] + 75.2s program clock 2147483662 (2038-01-19 03:14:22)
+[no-helper-64bit] + 80.2s program clock 2147483667 (2038-01-19 03:14:27)
+[no-helper-64bit] + 85.0s program clock 2147483672 (2038-01-19 03:14:32)
+[no-helper-64bit] + 90.0s program clock 2147483677 (2038-01-19 03:14:37)
+[no-helper-64bit] + 95.1s program clock 2147483682 (2038-01-19 03:14:42)
+[no-helper-64bit] +100.1s program clock 2147483687 (2038-01-19 03:14:47)
+[no-helper-64bit] +105.1s program clock 2147483692 (2038-01-19 03:14:52)
+[no-helper-64bit] +110.1s program clock 2147483697 (2038-01-19 03:14:57)
+[no-helper-64bit] +115.1s program clock 2147483702 (2038-01-19 03:15:02)
+[no-helper-64bit] +120.2s program clock 2147483707 (2038-01-19 03:15:07)
+[no-helper-64bit] +125.2s program clock 2147483712 (2038-01-19 03:15:12)
+[no-helper-64bit] timer clock_nanosleep ABSTIME  deadline +70 s, fired at +70.00 s OK
+[no-helper-64bit] timer pthread_cond_timedwait   deadline +80 s, fired at +80.00 s OK
+[no-helper-64bit] timer timerfd ABSTIME          deadline +90 s, fired at +90.00 s OK
+SUMMARY [no-helper-64bit] reads=518 errors=0 backward=0 jumps=0 wraps=1 timers=ok
+---- c4.log
+[bridge-shim2] start: program clock 1263870787 (2010-01-19 03:13:07), time_t is 4 bytes
+[bridge-shim2] +  0.0s program clock 1263870787 (2010-01-19 03:13:07)
+[bridge-shim2] +  5.1s program clock 1263870792 (2010-01-19 03:13:12)
+[bridge-shim2] + 10.1s program clock 1263870797 (2010-01-19 03:13:17)
+[bridge-shim2] + 15.1s program clock 1263870802 (2010-01-19 03:13:22)
+[bridge-shim2] + 20.2s program clock 1263870807 (2010-01-19 03:13:27)
+[bridge-shim2] + 25.2s program clock 1263870812 (2010-01-19 03:13:32)
+[bridge-shim2] + 30.0s program clock 1263870817 (2010-01-19 03:13:37)
+[bridge-shim2] + 35.1s program clock 1263870822 (2010-01-19 03:13:42)
+[bridge-shim2] + 40.1s program clock 1263870827 (2010-01-19 03:13:47)
+[bridge-shim2] + 45.1s program clock 1263870832 (2010-01-19 03:13:52)
+[bridge-shim2] + 50.2s program clock 1263870837 (2010-01-19 03:13:57)
+[bridge-shim2] + 55.2s program clock 1263870842 (2010-01-19 03:14:02)
+[bridge-shim2] + 60.2s program clock 1263870847 (2010-01-19 03:14:07)
+[bridge-shim2] + 65.0s program clock 1263870852 (2010-01-19 03:14:12)
+[bridge-shim2] + 70.0s program clock 1263870857 (2010-01-19 03:14:17)
+[bridge-shim2] + 75.1s program clock 1263870862 (2010-01-19 03:14:22)
+[bridge-shim2] + 80.1s program clock 1263870867 (2010-01-19 03:14:27)
+[bridge-shim2] + 85.1s program clock 1263870872 (2010-01-19 03:14:32)
+[bridge-shim2] + 90.2s program clock 1263870877 (2010-01-19 03:14:37)
+[bridge-shim2] + 95.2s program clock 1263870882 (2010-01-19 03:14:42)
+[bridge-shim2] +100.2s program clock 1263870887 (2010-01-19 03:14:47)
+[bridge-shim2] +105.0s program clock 1263870892 (2010-01-19 03:14:52)
+[bridge-shim2] +110.1s program clock 1263870897 (2010-01-19 03:14:57)
+[bridge-shim2] +115.1s program clock 1263870902 (2010-01-19 03:15:02)
+[bridge-shim2] +120.2s program clock 1263870907 (2010-01-19 03:15:07)
+[bridge-shim2] +125.2s program clock 1263870912 (2010-01-19 03:15:12)
+[bridge-shim2] timer clock_nanosleep ABSTIME  deadline +70 s, fired at +70.00 s OK
+[bridge-shim2] timer pthread_cond_timedwait   deadline +80 s, fired at +80.00 s OK
+[bridge-shim2] timer timerfd ABSTIME          deadline +90 s, fired at +90.00 s OK
+SUMMARY [bridge-shim2] reads=517 errors=0 backward=0 jumps=0 wraps=0 timers=ok
+---- c5a.log (2019 Debian date, no helper), lines around the crossing
+2147483638 2038-01-19 03:13:58
+2147483639 2038-01-19 03:13:59
+2147483640 2038-01-19 03:14:00
+2147483641 2038-01-19 03:14:01
+2147483642 2038-01-19 03:14:02
+2147483643 2038-01-19 03:14:03
+2147483645 2038-01-19 03:14:05
+2147483646 2038-01-19 03:14:06
+2147483647 2038-01-19 03:14:07
+-1208907056 1931-09-11 00:29:04
+-1208444208 1931-09-16 09:03:12
+-1208431920 1931-09-16 12:28:00
+-1208710448 1931-09-13 07:05:52
+-1208804656 1931-09-12 04:55:44
+-1208702256 1931-09-13 09:22:24
+-1208956208 1931-09-10 10:49:52
+-1208902960 1931-09-11 01:37:20
+-1208509744 1931-09-15 14:50:56
+-1208980784 1931-09-10 04:00:16
+-1208300848 1931-09-18 00:52:32
+-1208792368 1931-09-12 08:20:32
+---- c5b.log (2019 Debian date, shim 2), lines around the crossing
+1263870839 2010-01-19 03:13:59
+1263870840 2010-01-19 03:14:00
+1263870841 2010-01-19 03:14:01
+1263870842 2010-01-19 03:14:02
+1263870843 2010-01-19 03:14:03
+1263870844 2010-01-19 03:14:04
+1263870845 2010-01-19 03:14:05
+1263870846 2010-01-19 03:14:06
+1263870847 2010-01-19 03:14:07
+1263870848 2010-01-19 03:14:08
+1263870850 2010-01-19 03:14:10
+1263870851 2010-01-19 03:14:11
+1263870852 2010-01-19 03:14:12
+1263870853 2010-01-19 03:14:13
+1263870854 2010-01-19 03:14:14
+1263870855 2010-01-19 03:14:15
+1263870856 2010-01-19 03:14:16
+1263870857 2010-01-19 03:14:17
+1263870858 2010-01-19 03:14:18
+1263870859 2010-01-19 03:14:19
+1263870860 2010-01-19 03:14:20
+---- c6.log (2019 Debian gawk, shim 2), lines around the crossing
+1263870841 2010-01-19 03:14:01
+1263870842 2010-01-19 03:14:02
+1263870843 2010-01-19 03:14:03
+1263870844 2010-01-19 03:14:04
+1263870845 2010-01-19 03:14:05
+1263870846 2010-01-19 03:14:06
+1263870847 2010-01-19 03:14:07
+1263870848 2010-01-19 03:14:08
+1263870849 2010-01-19 03:14:09
+1263870850 2010-01-19 03:14:10
+1263870852 2010-01-19 03:14:12
+1263870853 2010-01-19 03:14:13
+1263870854 2010-01-19 03:14:14
+1263870855 2010-01-19 03:14:15
+1263870856 2010-01-19 03:14:16
+1263870857 2010-01-19 03:14:17
+1263870858 2010-01-19 03:14:18
+1263870859 2010-01-19 03:14:19
+1263870861 2010-01-19 03:14:21
+1263870862 2010-01-19 03:14:22
+1263870863 2010-01-19 03:14:23
+GUEST PASS  C0 the kernel clock crossed the 32-bit limit live (2147483587 -> 2147483728) with every program running
+GUEST PASS  C1 control: an unmodified 32-bit-time program loses the clock at the crossing
+GUEST PASS  C2 shim 2 straight through the crossing: no error, no backward step, no jump, no wrap; timers armed before it fired on time after it
+GUEST PASS  C3 shim 3 (64-bit-time program) straight through the crossing, same checks
+GUEST PASS  C3c control: a 64-bit-time program's clock is fine, but its 32-bit field wraps at the crossing
+GUEST PASS  C4 bridge -> shim 2 -> program straight through the crossing; bridge never faulted
+GUEST PASS  C5a control: 2019's date goes wrong at the crossing without a helper
+GUEST PASS  C5b 2019's date under shim 2, every second through the crossing: steady 2010 program time
+GUEST PASS  C6 2019's gawk under shim 2, every second through the crossing: steady 2010 program time
+GUEST DONE 0 failed
+================================================================
+ PFRG Safe Time Bridge - 32-bit test RESULTS - EXPERIMENTAL i586
+================================================================
+kernel: Linux 6.12.114-0-lts i686   test: all
+cpu:    QEMU Virtual CPU version 2.5+
+Post-2038 suite (shims 2 and 3)     28 of 28
+Bridge chain                        10 of 10
+2019 Debian programs                 7 of  7
+Children through /bin/sh (dash)      8 of  8
+2019 Redis service                   7 of  7
+Shim 4 coordinator, shift change    15 of 15
+Longer shifts, 2094 and 2100 limits 20 of 20
+Local time (true-year rules)         9 of  9
+Fail-closed launcher                13 of 13
+stb_run supervisors                 12 of 12
+Live 2038 crossing                   9 of  9
+----------------------------------------------------------------
+Tests:     122 of 122 passed
+Controls:  12 of 12 showed the problem without a helper
+Setup:     3 of 3 machine checks (32-bit, past 2038, clock put back)
+Recorded limit, not counted as a pass: H9 (still there)
+RESULT: PASS   (138 expected, 0 missing, 0 not as expected)
+Photograph this screen. Check the hardware clock after shutdown.
+SAFE TO POWER OFF.

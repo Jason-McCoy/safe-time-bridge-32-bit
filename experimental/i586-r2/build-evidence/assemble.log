@@ -1,0 +1,15 @@
+== 1. Published ISO is the one on record
+== 2. Every part matches the published manifest
+   539 parts match
+== 3. Replace the three Rust programs and BusyBox (same owner and mode as the originals)
+== 4. Label it EXPERIMENTAL (screen titles, boot menu, volume label, README note)
+== 5. Safety controls carried over from build_iso.sh
+   real helper builds only; all 3 boot entries boot with vdso32=0
+== 6. CPU-instruction gate
+ISA gate: PASS (72 ELF files)
+== 7. Pack the initrd and the ISO
+Written to medium : 13798 sectors at LBA 0
+Writing to 'stdio:out-r2/pfrg-stb-i586-experimental-r2.iso' completed successfully.
+
+== 8. Manifest
+BUILD OK: out-r2/pfrg-stb-i586-experimental-r2.iso

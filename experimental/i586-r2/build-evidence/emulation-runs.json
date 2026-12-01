@@ -1,0 +1,4 @@
+[["QEMU 8.2.2", "default CPU", "122 of 122 tests, 12 of 12 controls, 3 of 3 setup checks, RESULT: PASS", "about 00:05 UTC"],
+ ["Bochs 2.7", "Pentium III (p3_katmai)", "122 of 122 tests, 12 of 12 controls, 3 of 3 setup checks, RESULT: PASS", "about 00:04 UTC"],
+ ["Bochs 2.7", "Pentium II (p2_klamath)", "122 of 122 tests, 12 of 12 controls, 3 of 3 setup checks, RESULT: PASS", "about 00:04 UTC"],
+ ["Bochs 2.7", "Pentium 4 (p4_willamette)", "122 of 122 tests, 12 of 12 controls, 3 of 3 setup checks, RESULT: PASS", "about 00:05 UTC"]]

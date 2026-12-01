@@ -1,0 +1,73 @@
+Kernel storage-driver check for the experimental i586 image, 2026-11-30 21:29 UTC
+Licence: CC BY 4.0. Workspace check, read only. Nothing pushed or published.
+
+-- 1. Kernel file
+extracted boot/vmlinuz from /mnt/project-files/stb-pentium3/i586-experimental-2026-11-30/pfrg-stb-i586-experimental.iso
+90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e  vmlinuz
+manifest line:
+90b1bf42ca7d1ff28c6a32962747a1e3083294629607ce62e7a1734de04af13e  vmlinuz
+vmlinuz: Linux kernel x86 boot executable bzImage, version 6.12.114-0-lts (buildozer@build-3-22-x86) #1-Alpine SMP PREEMPT_DYNAMIC 2026-10-21 13:44:51, RO-rootFS, swap_dev 0X7, Normal VGA
+
+-- 2. Embedded configuration
+gzip payload decompressed to vmlinux (17578860 bytes); sha256 454878c8649f9cfa2d1733fad286d9829c41fd1e34ccaebf70be8c698aec9fe8
+IKCFG_ST marker present: 0 (0 = no embedded config; exact config cannot be read from the file)
+
+-- 3. Driver names in the decompressed kernel (strings -n 4 | grep -c)
+ahci             0
+ata_port         0
+libata           0
+scsi_host        0
+SCSI subsystem   0
+Direct-Access    0
+sd_mod           0
+sr_mod           0
+usb-storage      0
+usb_storage      0
+usbcore          0
+cdrom            0
+isofs            0
+uhci_hcd         0
+ehci_hcd         0
+ohci_hcd         0
+xhci_hcd         0
+note: 'ata_piix' matches only acpi_processor_errata_piix4 (a CPU-idle quirk), and 'nvme' matches only nvmem (an RTC/EEPROM helper):
+acpi_processor_errata_piix4
+0
+USB controller BIOS hand-off code present (PCI quirks, built in):
+ehci_bios_handoff
+EHCI: BIOS handoff
+Can't enable PCI device, BIOS handoff failed.
+EHCI: BIOS handoff failed (BIOS bug?) %08x
+xHCI BIOS handoff failed (BIOS bug ?) %08x
+OHCI: BIOS handoff failed (BIOS bug?) %08x
+
+-- 4. Kernel modules in the image
+.ko entries in manifest: 0; lib/modules entries: 0; manifest parts: 539
+
+-- 5. Alpine's published config, for comparison only (NOT the exact 6.12.114 config)
+source: raw.githubusercontent.com alpinelinux/aports 3.22-stable main/linux-lts/lts.x86.config, fetched today; APKBUILD there says:
+pkgver=6.12.119
+pkgrel=0
+3c41feb2afce6d5690f12b8852a5ac1bc1d2e6d2e2b63513308e8f2bea3de25b  lts.x86.config-3.22-stable-head
+CONFIG_MODULES=y
+CONFIG_BLK_DEV_NVME=m
+CONFIG_BLK_DEV_SD=m
+CONFIG_BLK_DEV_SR=m
+CONFIG_ATA=m
+CONFIG_SATA_AHCI=m
+CONFIG_ATA_PIIX=m
+CONFIG_PATA_OLDPIIX=m
+CONFIG_PATA_MPIIX=m
+CONFIG_ATA_GENERIC=m
+CONFIG_PATA_LEGACY=m
+CONFIG_USB_XHCI_HCD=m
+CONFIG_USB_EHCI_HCD=m
+CONFIG_USB_OHCI_HCD=m
+CONFIG_USB_UHCI_HCD=m
+CONFIG_USB_STORAGE=m
+CONFIG_USB_UAS=m
+CONFIG_ISO9660_FS=m
+Alpine's package server (dl-cdn.alpinelinux.org) and gitlab.alpinelinux.org were refused by this workspace's network proxy, so the 6.12.114-r0 config was not obtained.
+
+-- Conclusion
+No storage driver names found in this kernel and no modules in the image. Strong evidence, not a reading of the exact configuration. Not observed on physical hardware.

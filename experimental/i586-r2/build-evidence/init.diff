@@ -1,0 +1,13 @@
+28c28
+<   echo " PFRG Safe Time Bridge - 32-bit test on this machine"
+---
+>   echo " PFRG Safe Time Bridge - 32-bit test on this machine - EXPERIMENTAL i586"
+55c55
+<   echo " PFRG Safe Time Bridge - 32-bit test RESULTS"
+---
+>   echo " PFRG Safe Time Bridge - 32-bit test RESULTS - EXPERIMENTAL i586"
+62c62,63
+<   echo "Photograph this screen. Hardware clock not changed. SAFE TO POWER OFF."
+---
+>   echo "Photograph this screen. Check the hardware clock after shutdown."
+>   echo "SAFE TO POWER OFF."

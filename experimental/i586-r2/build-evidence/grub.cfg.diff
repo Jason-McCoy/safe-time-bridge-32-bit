@@ -1,0 +1,12 @@
+9c9
+< menuentry "PFRG Safe Time Bridge 32-bit test: ALL (post-2038 suite, then live 2038 crossing)" {
+---
+> menuentry "EXPERIMENTAL i586 - PFRG Safe Time Bridge 32-bit test: ALL (post-2038 suite, then live 2038 crossing)" {
+13c13
+< menuentry "Post-2038 suite only (clock set to 2040-02-15, in memory only)" {
+---
+> menuentry "EXPERIMENTAL i586 - Post-2038 suite only (clock set to 2040-02-15, in memory only)" {
+17c17
+< menuentry "Live 2038 crossing only (clock set to 2038-01-19 03:13:07, in memory only)" {
+---
+> menuentry "EXPERIMENTAL i586 - Live 2038 crossing only (clock set to 2038-01-19 03:13:07, in memory only)" {

@@ -1,0 +1,10 @@
+megs: 768
+romimage: file=/usr/share/seabios/bios.bin
+vgaromimage: file=/usr/share/bochs/VGABIOS-lgpl-latest
+ata0-master: type=cdrom, path=x.iso, status=inserted
+boot: cdrom
+cpu: model=p3_katmai, ips=200000000
+com1: enabled=1, mode=file, dev=serial-p3_katmai.log
+display_library: x
+log: bochs-p3_katmai.log
+clock: sync=none, time0=local

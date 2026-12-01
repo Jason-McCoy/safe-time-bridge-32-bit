@@ -1,0 +1,30 @@
+Guide v5 step 23 check, 2026-12-01 00:11 UTC. Both ISOs unpacked with bsdtar, boot/initrd.gz unpacked with cpio.
+Published ISO: d92e9f1947d5d9867aa9f4e1ce9e408a8c50caf8c66ca7b707ec91946d1d4957
+r2 ISO:        a1b4691083acc27eec8000c19bb43449cc79ffe130c7ae4d8ec84fc3c9b4f077
+
+Published initrd:
+fc4c0e0ac72db88ff44dc577075f7426d9a0cbbfda1577fa0d2eb3f4b01a0b69  stb/expected_tests.txt
+9112ba07ff7f557343c4f0be38c7ac4d2541f54f6797633d669333f692d65359  stb/summarize.sh
+d2729a36fee3326376623f2f7af9c7f8491f395592ee66c7c0002196395b08fb  init
+
+r2 initrd:
+fc4c0e0ac72db88ff44dc577075f7426d9a0cbbfda1577fa0d2eb3f4b01a0b69  stb/expected_tests.txt
+9112ba07ff7f557343c4f0be38c7ac4d2541f54f6797633d669333f692d65359  stb/summarize.sh
+4c9650ebb02da81ea6a8cb8a388b627040b21eee8a6f0e6623817f1b4bfdddb2  init
+
+diff published init -> r2 init:
+28c28
+<   echo " PFRG Safe Time Bridge - 32-bit test on this machine"
+---
+>   echo " PFRG Safe Time Bridge - 32-bit test on this machine - EXPERIMENTAL i586"
+55c55
+<   echo " PFRG Safe Time Bridge - 32-bit test RESULTS"
+---
+>   echo " PFRG Safe Time Bridge - 32-bit test RESULTS - EXPERIMENTAL i586"
+62c62,63
+<   echo "Photograph this screen. Hardware clock not changed. SAFE TO POWER OFF."
+---
+>   echo "Photograph this screen. Check the hardware clock after shutdown."
+>   echo "SAFE TO POWER OFF."
+
+Finding: expected_tests.txt and summarize.sh byte-identical; init differs only in three printed echo lines (two titles, clock line split in two). The summarize.sh call line is unchanged.
