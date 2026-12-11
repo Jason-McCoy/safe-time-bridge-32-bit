@@ -36,3 +36,4 @@ acc2d77f4cf8bc0b4520856ca8e15f0fc3aa1cdd0df6d932eb5bc17c91bb8cae  test-logs/iso-
 d1fc1b84c915d136546118716aba56544e978657ed1689b9f0b45c073081ea18  test-logs/iso-serial-p3_katmai.txt
 2de7425f860ed3e82696daa360ea04a47275e28be7f4e0b07955a640bdc57b32  test-logs/iso-serial-p4_willamette.txt
 c281e890b95338e9f53e6f9bd5910909816040450886907667ee751626303770  test-logs/qemu-default-serial.txt
+3f72fddc69a73a3a3adec6521160742cf8462b0ac23d19a61f3e35bc2a87d869  LICENSES.md

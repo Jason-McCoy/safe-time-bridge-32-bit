@@ -12,6 +12,8 @@ Attribution 4.0 International License (CC BY 4.0). This covers:
   PRIOR_ART.md
   MANIFEST.txt
   .github/ISSUE_TEMPLATE/independent-test-report.yml
+  experimental/i586-r2/, except the files that experimental/i586-r2/LICENSES.md
+  lists as code (GPL-3.0-only) or as third-party
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 Summary:         https://creativecommons.org/licenses/by/4.0/
