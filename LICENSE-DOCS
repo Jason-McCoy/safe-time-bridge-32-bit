@@ -11,6 +11,8 @@ Attribution 4.0 International License (CC BY 4.0). This covers:
   TEST_RESULTS.md
   PRIOR_ART.md
   MANIFEST.txt
+  CONTRIBUTING.md
+  SECURITY.md
   .github/ISSUE_TEMPLATE/independent-test-report.yml
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode

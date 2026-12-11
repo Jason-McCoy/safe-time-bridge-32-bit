@@ -28,6 +28,7 @@ Safe Time Bridge is an experimental compatibility and safety architecture develo
 - [Documented test scenarios and expected outcomes](TEST_RESULTS.md).
 - [Architecture context and prior art](PRIOR_ART.md).
 - Recorded limitations and known failure conditions in the test results.
+- [How to contribute](CONTRIBUTING.md) and [how to report a security problem privately](SECURITY.md).
 
 The October 23, 2026 build reported **122 of 122 tests passing** in project testing. These results have not yet been independently reproduced by an unaffiliated human evaluator.
 
