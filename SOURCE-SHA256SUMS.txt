@@ -1,5 +1,5 @@
 31cc6bc565f1a1bcd8bfbb1d58f77e49c17b4a0f18859ecbd4a305db190fe81f  stb-i386-source-pfrg.tar.gz
-f5887038add143729190fef67cc6f3675773ccb341ff527758dde9930ce8bd9f  stb-i386-source-ubuntu.tar
+88684a21a465f6ddcab0f14f89463796552d96c5b95b980a83f47b9969d3f865  stb-i386-source-ubuntu.tar
 f185c5e5ec9a8fc4724e69533106b73da4b80889ee1cdc0f811d63b9b98c730a  stb-i386-source-debian.tar
 aa0e8a05f991246a6cd7f31c5be60b59f02014af858e5ddaa4369e5d817f59a4  stb-i386-source-alpine.tar
 78f3820af1aff58ea24fd6456c3de1de7ffc24090238eb56c79af853846c4253  stb-i386-source-busybox-libs.tar
