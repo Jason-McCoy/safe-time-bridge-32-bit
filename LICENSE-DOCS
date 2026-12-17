@@ -13,6 +13,7 @@ Attribution 4.0 International License (CC BY 4.0). This covers:
   MANIFEST.txt
   CONTRIBUTING.md
   SECURITY.md
+  THIRD-PARTY-NOTICES.md
   .github/ISSUE_TEMPLATE/independent-test-report.yml
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
@@ -20,7 +21,9 @@ Summary:         https://creativecommons.org/licenses/by/4.0/
 
 This licence does not cover the code. Pre-Failure Research Group's code (the
 Safe Time Bridge helpers, the launcher and its supervisors, the bridge and the
-test and boot scripts, in pfrg-stb-i386-test.iso) is licensed under the GNU
-General Public License v3.0 only (GPL-3.0-only); see LICENSE. Third-party
-software in the image keeps its own licence, as listed in README.md and
-MANIFEST.txt.
+test and boot scripts, in pfrg-stb-i386-test.iso, and their source in
+stb-i386-source-pfrg.tar.gz) is licensed under the GNU General Public License
+v3.0 only (GPL-3.0-only); see LICENSE. Third-party software in the image keeps
+its own licence, as listed in THIRD-PARTY-NOTICES.md and MANIFEST.txt. The
+licence texts in the licenses/ folder and the licence files attached to the
+release are other people's texts under their own terms, not under CC BY 4.0.
