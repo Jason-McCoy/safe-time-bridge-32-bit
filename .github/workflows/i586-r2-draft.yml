@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Pre-Failure Research Group LLC
+# Attaches the source, notices, checksum, manifest and test guide to the existing DRAFT release of the experimental
+# i586-r2 image, after checking the image already on it. It never publishes a release. Runs only from the branch below.
+name: i586-r2 draft files
+on:
+  push:
+    branches: [pentium3-i586-r2-draft]
+    paths: ['.github/workflows/i586-r2-draft.yml']
+permissions: {}
+concurrency: i586-r2-draft
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          set -euo pipefail
+          O="$RUNNER_TEMP/out"; d=experimental/i586-r2
+          (cd $d && sha256sum -c --quiet SHA256SUMS.txt)
+          bash $d/build-scripts/collect_source_i586.sh "$O"
+          echo "65a57d09828b8d5da72fffeb0588a23e5e5160708b52b0f0798fa7d0d7629464  $O/stb-i586-r2-source-busybox-glibc.tar" | sha256sum -c
+          cp $d/pfrg-stb-i586-experimental-r2.iso.sha256 $d/MANIFEST-i586-experimental-r2.txt \
+             $d/THIRD-PARTY-NOTICES-i586-r2.md $d/STB-Pentium3-Physical-Test-Guide-v6-2026-12-18.pdf "$O/"
+      - uses: actions/upload-artifact@v4
+        with: {name: i586-r2-draft-files, path: '${{ runner.temp }}/out', compression-level: 0, retention-days: 7}
+  attach:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: i586-r2-draft-files, path: out}
+      - name: Attach to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: stb-i586-experimental-r2
+        run: |
+          set -euo pipefail
+          trap 'echo "::error title=attach::stopped at line $LINENO"' ERR
+          cd out
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[]|select(.tag_name==\"$TAG\" and .draft and .prerelease)|.id" | head -1)
+          [ -n "$id" ] || { echo "::error title=attach::no draft pre-release $TAG"; exit 1; }
+          list() { gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[]|select(.state=="uploaded")|(.digest|sub("sha256:";""))+"  "+.name' | sort; }
+          list | grep -qxF "a1b4691083acc27eec8000c19bb43449cc79ffe130c7ae4d8ec84fc3c9b4f077  pfrg-stb-i586-experimental-r2.iso"
+          for f in *; do
+            h=$(sha256sum "$f" | cut -d' ' -f1)
+            list | grep -qxF "$h  $f" && continue
+            curl -fsS --retry 3 -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
+              -T "$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f" > /dev/null
+          done
+          sha256sum * | sort > /tmp/local
+          list | grep -v '  pfrg-stb-i586-experimental-r2.iso$' > /tmp/remote
+          diff /tmp/local /tmp/remote
+          echo "::notice title=attach::$(list | wc -l) files on the private draft, all checksums match"

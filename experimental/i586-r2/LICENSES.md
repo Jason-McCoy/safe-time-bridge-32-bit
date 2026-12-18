@@ -33,4 +33,4 @@ Every other file in this folder is documentation or a record, and is licensed CC
 
 ## Not in this folder
 
-The experimental ISO is held and is not in this repository. When it is released, its third-party components will come with their source and licence materials, as the README in this folder says.
+The experimental ISO and the BusyBox and glibc source archive are downloads on the [experimental release page](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/releases/tag/stb-i586-experimental-r2). Their licences are in `THIRD-PARTY-NOTICES-i586-r2.md`.
