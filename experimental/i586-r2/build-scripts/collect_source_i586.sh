@@ -31,6 +31,11 @@ for s in busybox=1:1.36.1-6ubuntu3.1 glibc=2.39-0ubuntu8.12; do
 done
 cd "$W/$N/busybox"; sha256sum -c "$D/build-evidence/busybox-source-sha256.txt"
 say "busybox source" "same files as the Dec 1, 2026 build record"
+echo "== Licence files inside the source, for the notices"
+tar xJOf ./*.debian.tar.xz debian/copyright > "$W/bb.copyright"; tar xJOf ../glibc/*.debian.tar.xz debian/copyright > "$W/glibc.copyright"
+tar xjf ./*.orig.tar.bz2 -C "$W" busybox-1.36.1/LICENSE busybox-1.36.1/archival/libarchive/bz/LICENSE
+(cd "$W" && sha256sum bb.copyright glibc.copyright busybox-1.36.1/LICENSE busybox-1.36.1/archival/libarchive/bz/LICENSE)
+cat "$W/bb.copyright"; echo "== end of BusyBox copyright file"
 mkdir "$W/$N/build"; cp "$D/build-evidence/busybox-config.txt" "$D/build-scripts/rebuild_check_i586.sh" "$W/$N/build/"
 cd "$W/$N"; find . -type f ! -name SHA256SUMS -printf '%P\0' | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
 tar --format=gnu --sort=name --mtime="$MT" --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' \

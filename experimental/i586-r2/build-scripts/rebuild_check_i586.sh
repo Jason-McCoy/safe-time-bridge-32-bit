@@ -4,7 +4,8 @@
 # rebuild_check_i586.sh BUSYBOX_SOURCE_DIR BUSYBOX_CONFIG PFRG_SOURCE_TARBALL OUTDIR
 # Rebuilds the four programs that differ from the published image and compares each with the SHA-256 recorded
 # for the experimental i586-r2 image. Needs Ubuntu 24.04, root (sudo) and rustup. It installs packages, so use a
-# throwaway machine. Written Dec 18, 2026 from the Nov 30 build record; the original commands were not saved.
+# throwaway machine. Written Dec 18, 2026 from the Nov 30, 2026 build record; the original commands were not kept.
+# These commands gave the same bytes for all four programs on Dec 18, 2026 (see BUILD.md).
 set -euo pipefail
 export LC_ALL=C TZ=UTC
 SRC=$(realpath "$1"); CFG=$(realpath "$2"); PF=$(realpath "$3"); mkdir -p "$4"; OUT=$(realpath "$4"); W=$(mktemp -d)
