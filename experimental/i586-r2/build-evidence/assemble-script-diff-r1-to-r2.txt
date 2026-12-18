@@ -1,0 +1,38 @@
+3c3,5
+< # assemble_i586.sh - Path A: build the EXPERIMENTAL i586 Safe Time Bridge image from the published
+---
+> # assemble_i586_r2.sh - Path A, revision 2 (Nov 30, 2026): as assemble_i586.sh, plus one wording change on the
+> # results screen (Jason's choice): "Hardware clock not changed." becomes "Check the hardware clock after shutdown."
+> # Build the EXPERIMENTAL i586 Safe Time Bridge image from the published
+29a32,33
+> sed -i 's/^  echo "Photograph this screen. Hardware clock not changed. SAFE TO POWER OFF."$/  echo "Photograph this screen. Check the hardware clock after shutdown."\n  echo "SAFE TO POWER OFF."/' "$R/init"
+> [ "$(grep -c 'Check the hardware clock after shutdown' "$R/init")" = 1 ] && ! grep -q "Hardware clock not changed" "$R/init" || { echo "FAIL: clock line not changed"; exit 1; }
+31c35
+< > **EXPERIMENTAL i586 image, not the published image.** Built 2026-11-30 in a workspace from source
+---
+> > **EXPERIMENTAL i586 image, revision 2, not the published image.** Built 2026-11-30 in a workspace from source
+34a39,40
+> > Revision 2 changes one line on the results screen: it now says to check the hardware clock after
+> > shutdown, instead of saying the hardware clock was not changed (that line was never a measurement).
+55c61
+< grub-mkrescue -o "$OUT/pfrg-stb-i586-experimental.iso" "$I" -- -volid PFRG_STB_I586X 2>&1 | tail -3
+---
+> grub-mkrescue -o "$OUT/pfrg-stb-i586-experimental-r2.iso" "$I" -- -volid PFRG_STB_I586X2 2>&1 | tail -3
+57c63
+< { echo "PFRG Safe Time Bridge 32-bit test image - EXPERIMENTAL i586 - manifest"
+---
+> { echo "PFRG Safe Time Bridge 32-bit test image - EXPERIMENTAL i586 revision 2 - manifest"
+61c67
+<   echo "changed text: init (two screen titles), README.md (note at top), boot/grub/grub.cfg (menu titles)"
+---
+>   echo "changed text: init (two screen titles; results-screen clock line), README.md (note at top), boot/grub/grub.cfg (menu titles)"
+65,66c71,72
+<   echo; (cd "$OUT" && sha256sum pfrg-stb-i586-experimental.iso); } > "$OUT/MANIFEST-i586-experimental.txt"
+< (cd "$OUT" && sha256sum pfrg-stb-i586-experimental.iso > pfrg-stb-i586-experimental.iso.sha256)
+---
+>   echo; (cd "$OUT" && sha256sum pfrg-stb-i586-experimental-r2.iso); } > "$OUT/MANIFEST-i586-experimental-r2.txt"
+> (cd "$OUT" && sha256sum pfrg-stb-i586-experimental-r2.iso > pfrg-stb-i586-experimental-r2.iso.sha256)
+70c76
+< echo "BUILD OK: $OUT/pfrg-stb-i586-experimental.iso"
+---
+> echo "BUILD OK: $OUT/pfrg-stb-i586-experimental-r2.iso"

@@ -1,0 +1,1 @@
+   real helper builds only; all 3 boot entries boot with vdso32=0
