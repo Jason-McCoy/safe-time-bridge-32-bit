@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Pre-Failure Research Group LLC
+# Collects and checks the extra source for the experimental i586-r2 image, then rebuilds its four changed programs
+# from that source to check the record. Read-only: it publishes no image and no release.
+name: i586-r2 source check
+on:
+  push:
+    branches: [pentium3-i586-r2-source]
+    paths: ['.github/workflows/i586-r2-source.yml', 'experimental/i586-r2/build-scripts/*_i586.sh']
+permissions: {contents: read}
+concurrency: i586-r2-source
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: bash experimental/i586-r2/build-scripts/collect_source_i586.sh "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with: {name: i586-r2-source, path: '${{ runner.temp }}/out', compression-level: 0, retention-days: 30}
+  rebuild:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: i586-r2-source, path: src}
+      - run: |
+          grep '  stb-i386-source-pfrg.tar.gz$' SOURCE-SHA256SUMS.txt | sha256sum -c
+          tar xf src/stb-i586-r2-source-busybox-glibc.tar
+          d=stb-i586-r2-source-busybox-glibc
+          bash experimental/i586-r2/build-scripts/rebuild_check_i586.sh $d/busybox $d/build/busybox-config.txt stb-i386-source-pfrg.tar.gz "$RUNNER_TEMP/rebuilt"
