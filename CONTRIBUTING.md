@@ -15,7 +15,7 @@ You can also open an issue to report an error or an unclear step in the document
 
 Pull requests that correct or improve the documentation are welcome, subject to review by the maintainer before merging.
 
-The source code of PFRG's components in the test image is not in this repository, so code changes cannot be submitted here yet.
+The source code of PFRG's components in the test image is in stb-i386-source-pfrg.tar.gz beside the image. Code changes cannot be submitted here yet.
 
 ## What a report must include
 

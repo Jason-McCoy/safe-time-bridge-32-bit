@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Pre-Failure Research Group LLC
+# Collects the source for the i386 image on GitHub's computers and attaches it to the existing DRAFT
+# release. It never publishes a release. Runs only from the pull request branch that added it.
+name: Source release draft
+on:
+  push:
+    branches: [claude/project-thread-laaeus]
+    paths: ['.github/workflows/source-release-draft.yml', '.github/scripts/collect_source.sh']
+permissions: {}
+concurrency: source-release-draft
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: sudo apt-get update -q && sudo apt-get install -yq debian-archive-keyring
+      - run: .github/scripts/collect_source.sh "$RUNNER_TEMP/out"
+        env: {GH_TOKEN: '${{ github.token }}'}
+      - uses: actions/upload-artifact@v4
+        with: {name: source-release, path: '${{ runner.temp }}/out', compression-level: 0, retention-days: 7}
+  attach:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: source-release, path: out}
+      - name: Attach to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: stb-i386-source-2026-10-23
+        run: |
+          set -euo pipefail
+          trap 'echo "::error title=attach::stopped at line $LINENO"' ERR
+          cd out; sha256sum -c --quiet BUILT-SHA256SUMS.txt; rm BUILT-SHA256SUMS.txt
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[]|select(.tag_name==\"$TAG\" and .draft)|.id" | head -1)
+          [ -n "$id" ] || { echo "::error title=attach::no draft release $TAG visible"; exit 1; }
+          for f in *; do
+            curl -fsS --retry 3 -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
+              -T "$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f" > /dev/null
+          done
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[]|select(.state=="uploaded")|(.digest|sub("sha256:";""))+"  "+.name' | sort > /tmp/remote
+          sha256sum * | sort > /tmp/local
+          diff /tmp/local /tmp/remote
+          echo "::notice title=attach::$(wc -l < /tmp/remote) files on the private draft, all digests match"
