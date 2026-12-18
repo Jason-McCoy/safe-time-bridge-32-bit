@@ -66,7 +66,7 @@ Section 6 of the published notices covers the Rust standard library inside them.
 
 | Part | Where its source is |
 |---|---|
-| BusyBox 1.36.1 and glibc 2.39-0ubuntu8.12 | `stb-i586-r2-source-busybox-glibc.tar`, 21,698,560 bytes, SHA-256 65a57d09828b8d5da72fffeb0588a23e5e5160708b52b0f0798fa7d0d7629464. To be published with the image |
+| BusyBox 1.36.1 and glibc 2.39-0ubuntu8.12 | `stb-i586-r2-source-busybox-glibc.tar`, 21,698,560 bytes, SHA-256 65a57d09828b8d5da72fffeb0588a23e5e5160708b52b0f0798fa7d0d7629464. Attached to the [experimental release](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/releases/tag/stb-i586-experimental-r2) |
 | PFRG's programs | [stb-i386-source-pfrg.tar.gz](../../stb-i386-source-pfrg.tar.gz), plus the label changes made by `build-scripts/assemble_i586_r2.sh` |
 | Everything else | The published source release linked above |
 

@@ -10,13 +10,13 @@ This folder documents an experimental, separately named build of the Safe Time B
 - **Memory, for a first test on real hardware: 256 MB or more is recommended.** In emulation (Bochs 2.7, Pentium III model), 128 MB is the lowest amount that passed and 64 MB failed to boot. The absolute minimum is undetermined. A machine with 128 MB installed may have less usable memory, because the BIOS, video and other hardware can reserve some. See "Memory tests" below.
 - **The README inside the image says 512 MB or more.** That text came from the published image before the memory tests, and it can't change without changing the image's checksum.
 - **H9 is unresolved.** It is a recorded limit, and a suite PASS includes it. Redis's binary save file is not migrated across the 28-year shift, so a key saved with a 10-minute expiry would live 28 years after the shift.
-- **The ISO is not in this folder yet.** It is held until it can be published together with its source and licence materials. Those are now prepared; see "Licences and source" below. Its SHA-256 and full manifest are here now, so the file can be checked when it is released.
+- **The ISO is not in this folder.** It is a download on the [experimental release page](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/releases/tag/stb-i586-experimental-r2), marked as a pre-release. Check it against the SHA-256 below.
 
 ## What it is
 
 | | |
 |---|---|
-| File (held) | `pfrg-stb-i586-experimental-r2.iso` |
+| File | `pfrg-stb-i586-experimental-r2.iso` |
 | SHA-256 | `a1b4691083acc27eec8000c19bb43449cc79ffe130c7ae4d8ec84fc3c9b4f077` |
 | Size | 28,258,304 bytes |
 | Volume label | `PFRG_STB_I586X2` |
@@ -85,6 +85,6 @@ Addendum 1 in `records/` says 94 of 94 of the Rust code's own tests passed. The 
 
 Pre-Failure Research Group's own code in the image, and the scripts in `build-scripts/`, are licensed GPL-3.0-only (see [LICENSE](../../LICENSE)). The documentation in this folder is licensed CC BY 4.0 (see [LICENSE-DOCS](../../LICENSE-DOCS)). The source of the three rebuilt PFRG programs is in [stb-i386-source-pfrg.tar.gz](../../stb-i386-source-pfrg.tar.gz).
 
-The source of BusyBox 1.36.1 (GPL-2.0-only) and of the glibc 2.39-0ubuntu8.12 statically linked into it (LGPL-2.1-or-later) is collected and checked, and will be published together with the ISO. The source of everything else in the image is in the [published source release](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/releases/tag/stb-i386-source-2026-10-23). See [THIRD-PARTY-NOTICES-i586-r2.md](THIRD-PARTY-NOTICES-i586-r2.md). None of this has had legal review.
+The source of BusyBox 1.36.1 (GPL-2.0-only) and of the glibc 2.39-0ubuntu8.12 statically linked into it (LGPL-2.1-or-later) is attached to the [experimental release](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/releases/tag/stb-i586-experimental-r2), beside the ISO, as `stb-i586-r2-source-busybox-glibc.tar`. The source of everything else in the image is in the [published source release](https://github.com/Jason-McCoy/safe-time-bridge-32-bit/releases/tag/stb-i386-source-2026-10-23). See [THIRD-PARTY-NOTICES-i586-r2.md](THIRD-PARTY-NOTICES-i586-r2.md). None of this has had legal review.
 
 "Don't trust me or anyone else; trust the best truth available." — Jason McCoy
