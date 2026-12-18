@@ -57,9 +57,9 @@ Releases page. There are five source archives, the licence files and one checksu
    recipes and patches. These versions come from Alpine's recipe and were not matched byte for byte to the
    image.
 6. **Licence files**: the licence texts named in `THIRD-PARTY-NOTICES.md` are in the `licenses/` folder
-   beside the image. Three more are release assets: `STB-debian-copyright-2026-12-15.txt` and
-   `STB-coreutils-copyright-2026-12-16.txt`, the Debian copyright files, and `Linux-syscall-note`, the
-   Linux kernel's syscall note.
+   beside the image. Four more are release assets: `STB-debian-copyright-2026-12-15.txt` and
+   `STB-coreutils-copyright-2026-12-16.txt`, the Debian copyright files; `Linux-syscall-note`, the
+   Linux kernel's syscall note; and `Rust-COPYRIGHT-full.html`, the full Rust copyright notices.
 7. **Checksums** (`SOURCE-SHA256SUMS.txt`, beside the image): the SHA-256 of each archive and
    licence file.
 
