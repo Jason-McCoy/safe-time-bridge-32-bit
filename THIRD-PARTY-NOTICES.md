@@ -1,6 +1,6 @@
 # Third-party notices
 
-Prepared December 16, 2026, last revised December 17, 2026, for the Safe Time Bridge 32-bit test image
+Prepared December 16, 2026, last revised December 18, 2026, for the Safe Time Bridge 32-bit test image
 `pfrg-stb-i386-test.iso` (SHA-256 d92e9f1947d5d9867aa9f4e1ce9e408a8c50caf8c66ca7b707ec91946d1d4957,
 built 2026-10-23 16:07:04 UTC from commit 46e235f). These notices are not legal advice and have not had
 legal review. Each entry says how its licence was checked.
@@ -215,5 +215,8 @@ where each of the others is, is given with it:
 The two Debian copyright files, the Linux syscall note and `Rust-COPYRIGHT-full.html` ship as release files
 beside the source archives. The SHA-256 values of the first three are the ones Jason's release script printed
 on December 17, 2026. All four are listed in SOURCE-SHA256SUMS.txt.
+
+On December 18, 2026, the Alpine, Debian and BusyBox library archives were downloaded again from their
+publishers and packed by a GitHub Actions job, with AI assistance; not independently checked.
 
 The image itself carries none of these texts; they are published beside it.
