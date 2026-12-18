@@ -14,7 +14,7 @@ MT='2026-10-23 15:31:30 UTC'
 say() { echo "::notice title=$1::$2"; }
 die() { echo "::error title=$1::$2"; exit 1; }
 trap 'echo "::error title=collect_source::stopped at line $LINENO"' ERR
-get() { curl -fsSL --retry 4 --retry-all-errors --connect-timeout 30 -o "$2" "$1"; }
+get() { curl -fsSL --retry 2 --retry-all-errors --connect-timeout 10 -o "$2" "$1"; }
 
 pack() { # pack NAME: $W/NAME -> OUT/NAME.tar, same bytes on every run
   (cd "$W/$1" && find . -type f ! -name SHA256SUMS -printf '%P\0' | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
@@ -103,20 +103,48 @@ tar xOf "$W/$D"/coreutils/coreutils_8.30-3.debian.tar.xz debian/coreutils.copyri
   || tar xOf "$W/$D"/coreutils/coreutils_8.30-3.debian.tar.xz debian/copyright > "$W/cu"
 keep "$W/cu" STB-coreutils-copyright-2026-12-16.txt
 
-# The Debian notices were first joined on a phone, one "===== name" heading per source folder. The
-# folder naming is not recorded, so try the likely forms; only an exact SHA-256 match is accepted.
-hit=
-for form in 1 2 3 4 5; do for loc in C en_US.UTF-8; do
-  rm -rf "$W/j"; mkdir "$W/j"
-  for d in "$W/$D"/*/; do
-    p=$(basename "$d"); v=$(sed -n 's/^Version: //p' "$d"/*.dsc | head -1)
-    case $form in 1) n=$p;; 2) n="$p-${v#*:}";; 3) n="${p}_${v#*:}";; 4) n="$p-$v";; 5) n="${p}_$v";; esac
-    tar xOf "$(ls "$d"*.debian.tar.* | head -n 1)" debian/copyright > "$W/j/$n"
-  done
-  (cd "$W/j"; export LC_ALL=$loc; for n in *; do echo; echo "===== $n"; cat "$n"; done) > "$W/cp.$form"
-  if approved "$W/cp.$form" STB-debian-copyright-2026-12-15.txt; then hit="$W/cp.$form"; break 2; fi
-done; done
-keep "${hit:-$W/cp.2}" STB-debian-copyright-2026-12-15.txt
+# The Debian notices were first joined on a phone, one "===== folder" heading per source folder. The
+# folder naming is not recorded, so try the plausible forms; only an exact SHA-256 match is accepted.
+cat > "$W/join.py" <<'PY'
+import glob, hashlib, itertools, os, re, subprocess, sys
+src, want, out = sys.argv[1:4]
+P = []
+for d in sorted(glob.glob(src + '/*/')):
+    t = open(glob.glob(d + '*.dsc')[0]).read()
+    name, ver = (re.search(r'^%s: (.+)$' % k, t, re.M)[1] for k in ('Source', 'Version'))
+    f = sorted(glob.glob(d + '*.debian.tar.*'))[0]
+    P.append((name, ver, subprocess.run(['tar', 'xOf', f, 'debian/copyright'], capture_output=True, check=True).stdout))
+def vers(v):
+    e, _, r = v.rpartition(':')
+    yield lambda e, r: r
+    for c in (':', '%3a', '%3A', '_', '-', '.', '+', '~', '', '%', '__', '--', '=', ',', '@'):
+        yield lambda e, r, c=c: (e + c + r) if e else r
+subs = [lambda x: x, lambda x: x.replace('+', '_'), lambda x: x.replace('+', '-'), lambda x: x.replace('+', '%2B'),
+        lambda x: x.replace('+', '%2b'), lambda x: re.sub(r'[^A-Za-z0-9.-]', '_', x), lambda x: re.sub(r'[^A-Za-z0-9]', '_', x),
+        lambda x: re.sub(r'[^A-Za-z0-9]', '-', x), lambda x: re.sub(r'[^A-Za-z0-9._-]', '-', x)]
+keys = [lambda n: n, lambda n: n.encode() + b'/', lambda n: (re.sub(r'[^a-z0-9]', '', n.lower()), n)]
+forms = [None] + list(vers(''))
+tried = set(); last = b''
+for fv in forms:
+    for sep in (['']  if fv is None else ['-', '_', '=', '@', '__', '--', '.', ' ', '+', '~', ',', '%', ':']):
+        for num in ('', 'i', 's'):
+            for sub in subs:
+                L = []
+                for n, v, c in P:
+                    e, _, r = v.rpartition(':')
+                    L.append((sub({'': '', 'i': 'source-', 's': 'src-'}[num] + (n if fv is None else n + sep + fv(e, r))), c))
+                for k in keys:
+                    b = b''.join(b'\n===== ' + n.encode() + b'\n' + c for n, c in sorted(L, key=lambda x: k(x[0])))
+                    h = hashlib.sha256(b).hexdigest()
+                    if h in tried: continue
+                    tried.add(h); last = b
+                    if h == want:
+                        open(out, 'wb').write(b); print('matched after', len(tried), 'forms:', sorted(n for n, _ in L)); sys.exit()
+open(out, 'wb').write(last); print('no match in', len(tried), 'forms')
+PY
+C=$(sed -n 's/  STB-debian-copyright-2026-12-15.txt$//p' "$TOP/SOURCE-SHA256SUMS.txt")
+say "Debian notices" "$(python3 "$W/join.py" "$W/$D" "$C" "$W/cp")"
+keep "$W/cp" STB-debian-copyright-2026-12-15.txt
 [ $BAD = 0 ] || exit 1
 
 (cd "$OUT" && sha256sum -- * > "$W/built" && cp "$W/built" BUILT-SHA256SUMS.txt)
